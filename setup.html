@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>服务连接 · 循迹</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f5f6f8;color:#202936;font:14px/1.6 "Segoe UI","Microsoft Yahei",sans-serif}
+main,header>div{max-width:950px;margin:auto;padding:0 24px}
+header{border-bottom:1px solid #e4e7ed;background:white}header>div{display:flex;gap:10px;height:64px;align-items:center}
+strong{font-size:21px}a{color:#c03d17;text-decoration:none}a:hover{text-decoration:underline}header a{margin-left:auto;font-weight:600}
+h1{margin:30px 0 3px;font-size:26px}h2{font-size:18px;margin:0}
+p{color:#586475;margin:4px 0 15px}
+div.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch;margin-top:22px}
+article{background:white;padding:23px;border-radius:16px;border:1px solid #dfe4eb;display:flex;flex-direction:column;min-width:0}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.badge{background:#eff1f5;color:#637080;font-size:12px;padding:3px 9px;border-radius:15px}
+.ok{background:#e4f7ed;color:#147458}
+label{display:block;font-weight:600;margin-bottom:13px}
+input{display:block;margin-top:5px;border:1px solid #d3d9e0;border-radius:9px;width:100%;padding:11px;font:14px Consolas,monospace;color:#182530;background:#fff}
+input:focus{outline:2px solid #ffb69f}
+.hint{padding:12px 14px;background:#f5f7f9;border-radius:9px;color:#5e6a78;margin:7px 0 14px;font-size:13px}
+.bar{display:flex;gap:10px;align-items:center}
+button{border-radius:9px;padding:9px 14px;font:inherit;cursor:pointer;background:#fff;border:1px solid #d6dae0}
+button.main{color:#fff;background:#e94f23;border-color:#d8451c;font-weight:600;flex:1}
+button:hover{filter:brightness(.96)}button:disabled{opacity:.58;cursor:wait}
+output{display:block;color:#a93314;margin-top:auto;padding:4px 0 14px;overflow-wrap:anywhere}
+output.good{color:#147458}.foot{font-size:13px;margin-top:16px}
+@media(max-width:730px){div.cols{grid-template-columns:1fr}main,header>div{padding:0 14px}article{padding:18px}header span{display:none}}
+</style>
+<header><div><svg width="34" height="34" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#f35b2e"/><path d="M5 21h5l4-11 6 16 4-11h5" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>循迹</strong><span>　Arduino 调试实验室</span><a href="/">返回实验台 →</a></div></header>
+<main>
+<h1>连接实验服务</h1>
+<p>两项服务可以分别启用。每次连接前会发出一次真实的测试请求，可能消耗少量服务额度。</p>
+<div class="cols">
+<article>
+<div class="top"><h2>大模型助教</h2><span class="badge" id="modelBadge">未连接</span></div>
+<p>使用兼容 OpenAI Chat Completions 的服务。</p>
+<label>Base URL<input id="base" type="url" placeholder="https://你的服务商地址/v1" autocomplete="off" spellcheck="false"></label>
+<label>模型名称<input id="modelId" placeholder="服务商提供的模型 ID" autocomplete="off" spellcheck="false"></label>
+<label>API Key<input id="key" type="password" placeholder="只在此处输入密钥" autocomplete="new-password" spellcheck="false"></label>
+<div class="hint">使用服务商提供的基础地址或完整的 /chat/completions 地址。引导模式下会发送当前实验代码、目标、接线、近期对话和测试证据。独立模式暂停发送。</div>
+<output id="modelOut" aria-live="polite"></output>
+<div class="bar"><button id="modelOff" hidden>断开</button><button class="main" id="modelGo">测试并连接模型</button></div>
+</article>
+<article>
+<div class="top"><h2>Wokwi CI</h2><span class="badge" id="wokwiBadge">未连接</span></div>
+<p>运行编译后的 Arduino Uno 固件，读取逻辑分析仪的引脚波形。</p>
+<label>Wokwi CI Token<input type="password" id="token" placeholder="wok_…" autocomplete="new-password" spellcheck="false"></label>
+<p><a target="_blank" rel="noopener noreferrer" href="https://wokwi.com/dashboard/ci">打开 Wokwi CI 控制台 ↗</a></p>
+<div class="hint">连接时会先跑一个短点灯程序，确认 D2 为高电平后启用云仿真。之后点击运行或执行单灯、按键测试会向 Wokwi 发送固件、电路和测试场景。可随时在实验台切回本机 AVR8js。</div>
+<output id="wokwiOut" aria-live="polite"></output>
+<div class="bar"><button id="wokwiOff" hidden>断开</button><button class="main" id="wokwiGo">测试并连接 Wokwi</button></div>
+</article>
+</div>
+<p class="foot">服务仅监听本机 127.0.0.1。密钥只在当前服务进程中保留，断开连接或停止服务后需重新填写。同一台电脑上打开本服务的其他窗口会共享已连接的服务。</p>
+<p id="stoparea"><button id="stop">停止本机服务</button></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function draw(s){
+ for(const name of ['model','wokwi']){
+  const el=$(name+'Badge');el.textContent=s[name]?'已验证':'未连接';el.classList.toggle('ok',!!s[name]);
+  $(name+'Off').hidden=!s[name];
+ }
+ if(s.model&&!$('modelOut').textContent)message('model',s.model+' · '+s.host,true);
+ if(s.wokwi&&!$('wokwiOut').textContent)message('wokwi','点灯自检已通过。',true)
+}
+function message(n,txt,ok){$(n+'Out').textContent=txt;$(n+'Out').classList.toggle('good',!!ok)}
+async function connect(n,off){
+ const go=$(n+'Go'),del=$(n+'Off');
+ const p=off?{service:n}:n==='model'?{base:$('base').value.trim(),model:$('modelId').value.trim(),key:$('key').value.trim()}:{token:$('token').value.trim()};
+ if(!off&&Object.values(p).some(v=>!v)){message(n,'请填写所有字段。');return}
+ go.disabled=del.disabled=true;
+ $(n==='model'?'key':'token').value='';
+ message(n,off?'正在断开…':n==='model'?'正在测试模型接口…':'正在编译并验证云端波形…',true);
+ try{
+  const res=await fetch('/api/'+(off?'disconnect':n),{method:'POST',headers:{'Content-Type':'application/json','X-Trace-Lab':'1'},body:JSON.stringify(p)});
+  const s=await res.json();
+  if(!res.ok){message(n,s.error);return}
+  draw(s);message(n,off?'已断开，密钥已清除。':n==='model'?'模型已响应。当前模型为 '+s.model:'Wokwi 已返回 D2 高电平，已启用云仿真。',true)
+ }catch{message(n,'无法连接本机服务，请重新启动实验台。')}
+ finally{go.disabled=del.disabled=false}
+}
+$('stop').onclick=async()=>{
+ if(!confirm('停止实验台将清除两项凭据。需要再次使用时，可双击“启动循迹实验台.cmd”。确定停止吗？'))return;
+ const r=await fetch('/api/stop',{method:'POST',headers:{'Content-Type':'application/json','X-Trace-Lab':'1'},body:'{}'});
+ if(r.ok)document.querySelector('main').innerHTML='<h1>本机服务已停止</h1><p>再次使用时，双击项目里的“启动循迹实验台.cmd”。</p>'
+};
+for(const name of ['model','wokwi']){
+ $(name+'Go').onclick=()=>connect(name,false);$(name+'Off').onclick=()=>connect(name,true)
+}
+fetch('/api/status').then(r=>r.json()).then(draw).catch(()=>message('model','本机服务未启动。'));
+</script>
+</html>
