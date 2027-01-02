@@ -157,7 +157,7 @@ class Handler(BaseHTTPRequestHandler):
         if url=='/setup':
             self.respond((ROOT/'setup.html').read_bytes(),'text/html');return
         if url=='/':
-            page=(ROOT.parent/'循迹-Arduino调试实验室.html').read_text(encoding='utf-8')
+            page=(ROOT/'循迹-Arduino调试实验室.html').read_text(encoding='utf-8')
             bridge=ROOT/'bridge.js'
             if not bridge.exists():
                 self.respond((ROOT/'setup.html').read_bytes(),'text/html');return

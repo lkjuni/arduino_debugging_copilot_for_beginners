@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>循迹 · Arduino 工作台</title>
+<link rel="stylesheet" href="/vendor/codemirror.css">
+<link rel="stylesheet" href="/studio.css">
+<script src="/vendor/elements.js"></script>
+<script src="/vendor/codemirror.js"></script>
+<script src="/vendor/clike.js"></script>
+<script src="/vendor/javascript.js"></script>
+<script src="/vendor/closebrackets.js"></script>
+<script src="/vendor/matchbrackets.js"></script>
+<script src="/vendor/comment.js"></script>
+<script src="/vendor/active-line.js"></script>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#f35b2e"/><path d="M5 21h5l4-11 6 16 4-11h5" fill="none" stroke="white" stroke-width="2.65" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="15" r="2" fill="white"/></svg>循迹</div>
+ <i class="bar"></i>
+ <button id="project" data-a="projects"><b id="name">Arduino 工作台</b><i data-i="down"></i></button>
+ <span id="saved" class="muted"></span>
+ <div class="fill"></div>
+ <button data-a="goal" title="项目要求"><i data-i="book"></i><span>项目要求</span></button>
+ <button data-a="history" title="操作记录"><i data-i="history"></i><span>操作记录</span></button>
+ <button data-a="settings" title="服务与设置" aria-label="服务与设置"><i data-i="gear"></i></button>
+ <i class="bar"></i>
+ <button id="assistantToggle" data-a="assistant" aria-pressed="true"><i data-i="bot"></i><span>调试助教</span></button>
+ <div id="runBox"><button id="run" data-a="run"><i data-i="play"></i>运行仿真</button><button id="engine" data-a="engine" title="选择仿真引擎" aria-label="选择仿真引擎"><i data-i="down"></i></button></div>
+</header>
+<main id="work">
+ <div id="bench">
+  <section id="editor">
+   <div class="tools filetabs">
+    <button class="tab active" data-a="sketch"><i data-i="code"></i>sketch.ino</button>
+    <button class="tab" data-a="diagram"><i data-i="braces"></i>diagram.json</button>
+    <div class="fill"></div>
+    <button class="icon" data-a="fullcode" title="展开编辑器"><i data-i="expand"></i></button>
+   </div>
+   <div id="editorWrap"><textarea id="source"></textarea></div>
+   <div class="foot"><span id="filemode">Arduino C++</span><span class="fill"></span><span id="linecol"></span><button data-a="apply" id="apply" hidden>应用接线</button></div>
+  </section>
+  <div id="split" class="split"></div>
+  <section id="lab">
+   <div class="tools drawing">
+    <button class="newpart" data-a="parts"><i data-i="plus"></i>添加元件</button>
+    <i class="bar"></i>
+    <button class="icon" data-a="undo" id="undo" title="撤销接线或移动 (Ctrl+Z)"><i data-i="undo"></i></button>
+    <button class="icon" data-a="redo" id="redo" title="重做 (Ctrl+Y)"><i data-i="redo"></i></button>
+    <span class="fill"></span>
+    <button data-a="color" id="pen" title="导线颜色"><span id="colorDot"></span><i data-i="down"></i></button>
+    <button class="icon" data-a="help" title="画布操作说明"><i data-i="help"></i></button>
+    <button class="icon" data-a="fullboard" title="展开电路"><i data-i="expand"></i></button>
+   </div>
+   <div id="stage" tabindex="-1" aria-label="电路画布">
+    <div id="scene">
+     <div id="parts"></div>
+     <svg id="wires" width="1" height="1" overflow="visible"></svg>
+     <div id="pins"></div>
+    </div>
+    <div id="floatBar" hidden></div>
+    <div id="pinTip" hidden></div>
+    <div id="guide" hidden></div>
+    <div class="zoom">
+     <button data-a="minus" title="缩小"><i data-i="minus"></i></button>
+     <button data-a="resetzoom" id="ratio" title="实际大小">100%</button>
+     <button data-a="plus" title="放大"><i data-i="plus"></i></button>
+     <i class="bar"></i>
+     <button data-a="fit" title="适应画布 (F)"><i data-i="fit"></i></button>
+    </div>
+    <div id="time" hidden></div>
+   </div>
+   <div class="foot"><span class="status" id="simstatus">就绪</span><span id="counts"></span><span class="fill"></span><span id="engineName">本机 AVR8js</span></div>
+  </section>
+  <div id="rowSplit" class="split"></div>
+  <section id="console">
+   <div class="tools">
+    <button class="tab active" data-a="serial"><i data-i="terminal"></i>串口监视器</button>
+    <button class="tab" data-a="scope"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 17h5V6h10v11h5"/></svg>引脚波形</button>
+    <button class="tab" data-a="build"><i data-i="hammer"></i>编译信息</button>
+    <div class="fill"></div>
+    <span id="baud" class="muted">自动波特率</span>
+    <span id="sampleRate" class="muted" hidden></span>
+    <button class="icon" data-a="clear" title="清空当前输出"><i data-i="clear"></i></button>
+    <button class="icon" data-a="fold" title="收起或展开面板"><i data-i="down"></i></button>
+   </div>
+   <pre id="serialLog"></pre><pre id="buildLog" hidden></pre>
+   <div id="scope" hidden><div id="channels"></div><canvas id="plot" aria-label="最近四秒各引脚电平采样"></canvas></div>
+   <div id="sendrow"><i data-i="prompt"></i><input id="sendtext" maxlength="500" placeholder="向串口发送数据…" aria-label="串口输入"><select id="ending" aria-label="行尾"><option value="lf">换行 LF</option><option value="crlf">CR + LF</option><option value="none">无行尾</option></select><button class="icon" data-a="send" title="发送到串口"><i data-i="send"></i></button></div>
+  </section>
+ </div>
+ <aside id="coach">
+  <div class="tools"><span class="agentMark"><i data-i="bot"></i></span><strong>调试助教</strong><span class="fill"></span><button class="icon" data-a="newchat" title="清空对话"><i data-i="newchat"></i></button><button class="icon" data-a="assistant" title="收起调试助教"><i data-i="closepanel"></i></button></div>
+  <div id="thread">
+   <div id="welcome">
+    <svg viewBox="0 0 230 152" width="196" aria-hidden="true">
+     <defs>
+      <linearGradient id="case" x2=".25" y2="1"><stop stop-color="#ff9850"/><stop offset="1" stop-color="#ef5020"/></linearGradient>
+      <linearGradient id="shade" x2=".1" y2="1"><stop stop-color="#3c4352"/><stop offset="1" stop-color="#17202e"/></linearGradient>
+      <linearGradient id="belly" x2=".3" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e2e7ee"/></linearGradient>
+     </defs>
+     <path d="M25 94h30l12 11h92l18-17h29M37 118h28l17-17h49l18 15h40M32 67h30l16 16" stroke="#e0e5ed" stroke-dasharray="3 3" fill="none" stroke-width="1.4"/>
+     <g fill="#fff" stroke="#d9dfe8" stroke-width="1.5"><circle cx="25" cy="94" r="3"/><circle cx="206" cy="88" r="3"/><circle cx="37" cy="118" r="3"/><circle cx="189" cy="116" r="3"/><circle cx="32" cy="67" r="3"/></g>
+     <ellipse cx="111" cy="136" rx="56" ry="5" fill="#eef0f3"/>
+     <g transform="rotate(-7 109 78)">
+      <rect x="81" y="118" width="20" height="12" rx="6" fill="#303948"/><rect x="113" y="120" width="20" height="12" rx="6" fill="#303948"/>
+      <rect x="76" y="77" width="62" height="49" rx="22" fill="url(#belly)" stroke="#cfd6df" stroke-width="1.5"/>
+      <rect x="61" y="83" width="17" height="31" rx="8" fill="url(#case)" transform="rotate(23 70 98)"/>
+      <path d="M96 107h6l3-7 5 12 3-7h6" fill="none" stroke="#ff7036" stroke-linecap="round" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M105 20v16" stroke="#596374" stroke-width="4"/><circle cx="105" cy="18" r="6.4" fill="url(#case)"/>
+      <rect x="54" y="48" width="107" height="26" rx="10" fill="#cd481c"/>
+      <rect x="61" y="29" width="93" height="63" rx="25" fill="url(#case)"/>
+      <rect x="68" y="37" width="79" height="46" rx="19" fill="url(#shade)" stroke="#ffb780" stroke-width="2.4"/>
+      <path d="M91 55v9m30-9v9" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+      <path d="M102 69q5 5 10 0" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M134 107l16-7" stroke="#f47937" stroke-width="15" stroke-linecap="round"/>
+     </g>
+     <path d="M161 99l15 17" stroke="#293545" stroke-width="9" stroke-linecap="round"/>
+     <circle cx="148" cy="83" r="22" fill="#d7f1fb" fill-opacity=".75" stroke="#384253" stroke-width="5"/>
+     <path d="M135 82q1-9 10-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+     <path d="M174 32v16m-8-8h16M48 39v9m-4-5h9" stroke="#f9a256" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <h2>一起看看你的电路</h2>
+    <p>说说你遇到的现象。我会结合当前接线、代码和运行记录，和你一起排查。</p>
+   </div>
+   <div id="chatlist" aria-live="polite"></div>
+  </div>
+  <div id="composer">
+   <div id="context"><button data-a="context"><i data-i="layers"></i><span id="ctxText">当前工程</span><i data-i="down"></i></button><span class="fill"></span><span id="model" class="muted"></span></div>
+   <div class="chatbox"><textarea id="question" maxlength="1500" rows="3" placeholder="描述现象，或说说你的想法…" aria-label="向助教提问"></textarea><div><span class="muted">Enter 发送</span><span class="fill"></span><button data-a="ask" id="ask" title="发送给助教" disabled><i data-i="arrow"></i></button></div></div>
+  </div>
+ </aside>
+</main>
+<div id="pop" hidden></div>
+<dialog id="modal"><div id="dialogtop"><h2 id="dialogtitle"></h2><span class="fill"></span><button class="icon" data-a="close" title="关闭"><i data-i="x"></i></button></div><div id="dialogbody"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="/app.js"></script>
+</body></html>

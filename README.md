@@ -1,37 +1,86 @@
-# 循迹 · Arduino 调试实验室
+# 循迹 · Arduino 实验室
 
-在 Windows 上双击上级目录的 **启动循迹实验台.cmd**。默认地址为 [本机实验台](http://127.0.0.1:8765/)。如果进程已经启动，再点一次启动文件会打开现有服务。直接打开上级目录的 HTML 仍可使用原来的离线演示。
+整个文件夹可一起复制或作为一个仓库使用。V1 和 V2 可以分别启动，也可以同时运行。
 
-## 首次连接
+| 版本 | Windows 启动文件 | 本机地址 |
+| --- | --- | --- |
+| V1 引导式调试 | 启动循迹实验台.cmd | [打开 V1](http://127.0.0.1:8765/) |
+| V2 自由搭建 | 启动循迹第二版.cmd | [打开 V2](http://127.0.0.1:8766/) |
 
-打开 [服务设置](http://127.0.0.1:8765/setup)。两项连接彼此独立。
+双击 **启动循迹.cmd** 可选版本。若电脑上仍在运行旧目录的服务，先保存工程并停止对应服务，再启动此目录中的版本，否则浏览器会复用原来的端口。停止会清除该进程中的服务凭据。
 
-- 大模型需要服务商提供的 Base URL、模型 ID 和 API Key。填写含版本路径的基础地址或完整的聊天地址。服务自动补齐 `/chat/completions`，不自动补 `/v1`。使用 Bearer 鉴权与非流式响应。连接测试仅请求一句简短回复。
-- [Wokwi CI 控制台](https://wokwi.com/dashboard/ci) 提供 CI Token。自检会编译一段短点灯程序，运行 Uno 固件并核对 D2 的高电平。通过后默认选择 Wokwi CI。可以用顶部的引擎选择器切回本机 AVR8js。
-- 关闭浏览器不会停止后台服务。设置页可单独断开连接或停止整个服务。停止后，下次需要重新填入凭据。启动脚本打开的控制台也可以用 Ctrl+C 停止服务。
+## 换电脑运行
 
-请只在可信的个人电脑上运行。HTTP 服务仅监听 127.0.0.1，同机上使用该服务的窗口共享已经连接的账号。API Key 和令牌仅交给本机服务进程，分别用于调用指定模型地址和 Wokwi CLI。设置页不会回显已保存的密钥。代码、对话、测试证据和复盘会保存在当前浏览器的本地存储中，可通过「调试记录」导出。演示时请使用不含个人信息的测试内容，不要在代码或聊天里粘贴密钥。
+安装 Python 3.10 或以上版本及 AVR-GCC 工具链，无需安装 npm 依赖或额外 Python 包。默认编译器路径为 `D:\ProgramEnv\mind+\Arduino\hardware\tools\avr\bin`。若位置不同，在 PowerShell 中进入本目录，按实际路径修改第一行，再运行启动器。
 
-## 演示流程
+```powershell
+$env:AVR_BIN = 'C:\你的工具链目录\avr\bin'
+& '.\启动循迹.cmd'
+```
 
-1. 选择「LED 跑马灯」，点「运行仿真」。初始的「示例预览」是模板推演，点击运行才编译当前代码。运行后点上方的「查看采样」检查各引脚。每次重新运行或单灯、追踪测试都会使用所选仿真服务，恢复暂停的回放除外。
-2. 在引导模式中输入“我怀疑循环出了问题，怎么验证？”。模型连接后会收到当前代码、接线、任务要求、近期对话、提示强度及已有证据。页面会标明模型来源。未连接、请求失败或触发答案拦截时使用规则提示，并标注状态。答案拦截是启发式检查，无法保证所有回答都符合教学目标。
-3. 从「局部测试」选择单灯并预测。单灯测试会编译和运行独立程序。对照测试只比较代码与电路。按钮追踪会实际运行松开、按下两种状态。修复后再运行，完成验收与复盘。
-4. 两项独立练习默认暂停给模型发送对话。Wokwi 云仿真仍按顶部选择运行。教师视角用于演示内部判断，没有角色权限隔离。
+编译器目录应包含 avr-gcc.exe、avr-g++.exe 和 avr-objcopy.exe。启动后可在对应版本的 /setup 页面配置模型或 Wokwi CI。本机仿真无需令牌。浏览器内的个人工程和对话不会随文件夹迁移，V2 可通过工程菜单导出并导入工程。
 
-## 边界和数据来源
+## 文件结构
 
-- 仅支持内置的四个课堂实验。可调整模板中的引脚、模式、循环范围、延时和判断条件。先检查结构，再用 AVR-G++ 编译并链接官方 Arduino AVR Boards 1.8.6 核心。编译器使用本机 Mind+ 自带的 AVR 工具链，核心库从本项目加载，不依赖 Mind+ 改写的数字读写行为。
-- 本机模式使用 [Wokwi AVR8js](https://github.com/wokwi/avr8js) 执行 ATmega328P 指令。电路显示是实验台自身的数字信号示意，不计算电流、接触不良等物理因素。
-- 云模式通过 [Wokwi CLI](https://docs.wokwi.com/wokwi-ci/cli-usage) 发送固件和电路。服务端对固定接线进行一致性核对，再添加 [逻辑分析仪](https://docs.wokwi.com/parts/wokwi-logic-analyzer)。跑马灯在每一拍的中点采样。按钮以 [自动化场景](https://docs.wokwi.com/wokwi-ci/automation-scenarios) 在 250 ms 按下，分别读取 120 ms 和 420 ms。采样数据来自 VCD。采样点不覆盖所有瞬态，模板规则同时检查目标、引脚配置和控制逻辑。断网时不伪造云仿真结果，可主动切到本机重新跑。
-- [模型接口](https://developers.openai.com/api/reference/resources/chat/completions/methods/create) 只接受纯文本回复，不执行模型输出。模型和 Wokwi 的实际调用可能会消耗相应账户额度。
+**复制或提交项目时，请保留整个根目录。** V2 可以单独启动，但仍会读取仓库根目录中的文件。下面列出项目源码、启动脚本和测试，第三方库只展开到主要目录。
 
-## 运行环境和测试
+```text
+trace-live/
+├── README.md                       # 两个版本的运行方法和项目结构
+├── .gitignore                      # 忽略 Python 缓存、本地环境文件和临时输出
+├── 启动循迹.cmd                    # 统一入口，按 1 启动 V1，按 2 启动 V2
+├── 启动循迹实验台.cmd              # 直接启动 V1
+├── 启动循迹第二版.cmd              # 直接启动 V2
+├── 循迹-Arduino调试实验室.html     # V1 主页面，包含界面、样式和引导式实验逻辑
+├── V1.md                           # V1 使用说明、仿真边界和测试方法
+├── server.py                       # V1 服务入口，提供 HTTP 服务和模型接口
+├── firmware.py                     # AVR 编译工具、V1 仿真流程和云端波形解析
+├── setup.html                      # 两个版本共用的模型与 Wokwi CI 设置页
+├── bridge.js                       # 将 V1 页面接入编译、仿真和助教服务
+├── avr-worker.js                   # V1 在浏览器后台运行 Uno 固件
+├── tools/
+│   ├── dependencies.py             # 下载并校验共用的第三方依赖
+│   └── wokwi-cli.exe               # Windows 版 Wokwi 命令行工具
+├── vendor/
+│   ├── arduino-avr/                # Arduino AVR 核心源码和开发板配置
+│   │   ├── cores/arduino/          # 数字读写、串口、定时等核心函数
+│   │   ├── variants/standard/      # Uno 引脚映射 pins_arduino.h
+│   │   └── platform.txt            # Arduino AVR 平台配置
+│   └── avr8js/                     # 浏览器端 AVR 仿真库，运行模块在 dist/esm/
+├── tests/
+│   ├── test_runtime.py             # 后端单元测试
+│   ├── browser.cjs                 # V1 浏览器与本机仿真测试
+│   └── cloud.cjs                   # 真实模型和 Wokwi CI 联调，可能消耗额度
+├── trace-v2/                       # V2 自由搭建工作台
+│   ├── README.md                   # V2 操作说明、快捷键和测试方法
+│   ├── 工作台预览.png              # 工作台运行截图
+│   ├── studio.py                   # V2 服务入口，处理自由编译、云端采样和助教请求
+│   ├── deps.py                     # 下载并校验 V2 前端依赖
+│   ├── web/                        # V2 浏览器界面
+│   │   ├── index.html              # 页面布局和控件
+│   │   ├── studio.css              # 样式和不同屏幕尺寸下的布局
+│   │   ├── icons.js                # 界面图标
+│   │   ├── app.js                  # 编辑器、工程保存、运行控制、串口和助教对话
+│   │   ├── project.js              # 元件定义、示例工程和接线数据校验
+│   │   ├── canvas.js               # 元件拖放、旋转、布线、撤销和重做
+│   │   ├── nets.js                 # 面包板连通关系、电阻分压和 LED 亮度计算
+│   │   ├── cpu.js                  # 在浏览器后台执行固件，处理串口、按钮和电位器
+│   │   ├── scope.js                # 引脚波形绘制与采样读数
+│   │   └── vendor/                 # CodeMirror 编辑器、Wokwi Elements 元件和许可文件
+│   └── tests/
+│       ├── smoke.cjs               # 检查页面启动和示例串口输出
+│       ├── user-flow.cjs           # 测试接线、编译、串口和交互元件
+│       ├── board.cjs               # 测试画布操作与工程导入导出，生成待检查的示例电路
+│       ├── diagrams.py             # 用 Wokwi CLI 检查 board.cjs 生成的电路
+│       └── electrical.mjs          # 测试面包板、分压、上拉和开关等电路行为
+└── tmp/                            # 测试截图、示例电路和依赖下载临时文件
+    └── .gitkeep                    # 让 Git 保留空目录
+```
 
-使用 Python 3.10 或更新版本，无需额外的 Python 包。若换电脑，设置 `AVR_BIN` 环境变量为 AVR 编译器目录，包含 avr-g++.exe、avr-gcc.exe 和 avr-objcopy.exe。默认目录为 `D:/ProgramEnv/mind+/Arduino/hardware/tools/avr/bin`。可选变量 `ARDUINO_AVR` 指向标准核心所在的目录。若缺少第三方文件，可运行 `python trace-live/tools/dependencies.py` 重新下载固定版本并校验文件摘要。
+## 两个版本如何共用文件
 
-- `server.py` 管理本机 HTTP 服务、会话凭据及模型请求。
-- `firmware.py` 编译 Uno 固件、构建云仿真场景并解析 VCD。
-- `bridge.js` 在启动服务时嵌入原型，管理助手对话、仿真和实测结果。`avr-worker.js` 运行本机 CPU 仿真。
-- `tests/browser.cjs` 在独立端口启动临时服务，运行四个真实固件并测试本地模拟的聊天接口。需要 Node.js、Playwright 和 Chrome。
-- `tests/cloud.cjs --confirm-live` 需要正在运行且已连接两项服务的实验台。用 Node.js 运行此文件会消耗实际仿真和模型额度。只运行内置示例，不使用已有的学生对话。
+- **V1** 启动 [server.py](server.py) 后，从仓库根目录读取 [主页面](循迹-Arduino调试实验室.html)，再注入 [bridge.js](bridge.js)。移动或重命名根目录中的 HTML 会影响 V1 启动。
+- **V2** 启动 [studio.py](trace-v2/studio.py) 后，加载 [web/index.html](trace-v2/web/index.html)，并从仓库根目录 导入 `server.py` 和 `firmware.py`。无需先启动 V1。若要沿用 V1 已连接的模型，需保持 V1 服务运行。
+- **编译与仿真** 两个版本都使用 `vendor/` 下的 Arduino 核心源码和 AVR8js。AVR-GCC 编译器需要在电脑上单独安装，路径见上方“换电脑运行”。
+
+详细操作与测试步骤见 [V1 使用说明](V1.md) 和 [V2 使用说明](trace-v2/README.md)。

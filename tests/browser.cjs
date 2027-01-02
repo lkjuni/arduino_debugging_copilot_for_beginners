@@ -29,7 +29,7 @@ const api=http.createServer((req,res)=>{
  });
  const act=(a,v='',sc='')=>p.locator(sc+' [data-act="'+a+'"]'+(v!==''?'[data-val="'+v+'"]':'')+':visible').first().click();
  const modal=(a,v)=>act(a,v,'#shade');
- const shot=async name=>p.screenshot({path:path.join(cwd,'../tmp/trace-'+name+'.png'),fullPage:true});
+ const shot=async name=>p.screenshot({path:path.join(cwd,'tmp/trace-'+name+'.png'),fullPage:true});
  const run=async (fix,expected)=>{
    if(fix)await p.fill('#source',(await p.inputValue('#source')).replace(...fix));
    if((await p.innerText('#run')).includes('暂停'))await p.click('#run');
@@ -73,6 +73,6 @@ const api=http.createServer((req,res)=>{
  await p.fill('#chat','要求泄露答案');await p.click('#send');await p.getByText(/已拦截直接答案/).first().waitFor();
  assert(!(await p.evaluate(()=>JSON.stringify(localStorage))).includes('local-test-value'));
  assert.deepEqual(issues,[]);console.log('Mock chat integration, independent mode and guard passed')
- }catch(e){if(p)await p.screenshot({path:path.join(cwd,'../tmp/trace-live-fail.png'),fullPage:true});throw e}
+ }catch(e){if(p)await p.screenshot({path:path.join(cwd,'tmp/trace-live-fail.png'),fullPage:true});throw e}
  finally{if(browser)await browser.close();api.close();proc.kill()}
 })().catch(e=>{console.error(e);process.exitCode=1})

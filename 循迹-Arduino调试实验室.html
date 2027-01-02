@@ -1,0 +1,1297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>循迹 · Arduino 调试实验室</title>
+<style>
+html,body{margin:0;color-scheme:light dark;background:light-dark(#f5f6f8,#131619)}
+body {min-height:100vh;display:grid;align-content:start}
+</style>
+</head>
+<body>
+<div id="trace-lab" lang="zh-CN" aria-label="循迹 Arduino 调试实验室">
+<style>
+#trace-lab{
+ --bg:light-dark(#f5f6f8,#131619);--paper:light-dark(#fff,#1c2025);--soft:light-dark(#f6f7f9,#252a30);--borderline:light-dark(#e2e5e9,#343a43);--ink:light-dark(#1c2430,#f2f3f6);--mid:light-dark(#475263,#c1c7cf);--mute:light-dark(#697485,#a2abba);--accent-lab:light-dark(#e84d21,#ff936f);--tangerine:#f25b30;--tint:light-dark(#fff2eb,#432b24);--good:light-dark(#138061,#67d7b0);--green-bg:light-dark(#ebf9f3,#1d3831);--dots:light-dark(#dadddf,#3c4349);--line:1px solid var(--borderline);--round:15px;--mono:Consolas,'SFMono-Regular',Menlo,monospace;
+ color-scheme:light dark;background:var(--bg);color:var(--ink);font:14px/1.6 Inter,'Segoe UI','PingFang SC','Microsoft YaHei UI','Microsoft YaHei',sans-serif;text-align:left;container:lab / inline-size;isolation:isolate;width:100%;position:relative;-webkit-font-smoothing:antialiased;
+}
+#trace-lab *{box-sizing:border-box}
+#trace-lab [hidden]{display:none!important}
+#trace-lab :is(h1,h2,h3,p,pre,ul){margin:0;padding:0}
+#trace-lab :is(button,input,select,textarea){font:inherit;color:inherit;letter-spacing:inherit;box-shadow:none;margin:0}
+#trace-lab button{display:inline-flex;justify-content:center;align-items:center;gap:7px;background:none;border:1px solid transparent;border-radius:8px;padding:7px 10px;min-width:0;line-height:1.4;cursor:pointer;transition:background .14s,border-color .14s,color .14s;white-space:normal;font-weight:500;min-height:0}
+#trace-lab button:disabled{cursor:default;opacity:.5}
+#trace-lab button:hover:not(:disabled){background:var(--soft);color:var(--ink)}
+#trace-lab svg.g{width:17px;height:17px;flex:none;vertical-align:middle}
+#trace-lab .spacer{flex:1}
+#trace-lab .ico{padding:6px;color:var(--mute);flex:none}
+#trace-lab .flex{display:flex;align-items:center;gap:8px}
+#trace-lab .action{background:var(--tangerine);color:white;border-color:#dc4c24;padding:10px 18px;border-radius:10px;font-weight:600;box-shadow:0 1px 2px #a9451725,inset 0 1px #ffffff35}
+#trace-lab .action:hover:not(:disabled){color:#fff;background:#df481d}
+#trace-lab .outline{border:var(--line);background:var(--paper);color:var(--mid);font-size:13px;box-shadow:0 1px 2px #1d273308}
+#trace-lab .quiet{color:var(--mute);font-size:12px}
+#trace-lab .top{background:var(--paper);border-bottom:var(--line)}
+#trace-lab .topin,#trace-lab .shell{max-width:1540px;margin:auto;padding-inline:clamp(16px,2.65cqw,44px)}
+#trace-lab .topin{display:flex;align-items:center;height:64px;gap:11px}
+#trace-lab .logo{display:block;width:34px;height:34px}
+#trace-lab .brand{font-weight:750;font-size:21px;letter-spacing:1px}
+#trace-lab .subtitle{margin-left:5px;padding-left:16px;border-left:var(--line);font-size:14px;color:var(--mid);line-height:1.35;font-weight:500}
+#trace-lab .topin button{font-size:13px;color:var(--mid)}
+#trace-lab .divider{height:17px;border-left:var(--line);margin-inline:1px}
+#trace-lab .brief{display:flex;align-items:center;gap:15px;padding:21px 0 20px}
+#trace-lab .desc{color:var(--mid);margin-top:5px;font-size:14px;line-height:1.65}
+#trace-lab .section-id{font-weight:600;font-size:12px;letter-spacing:.4px;border-radius:6px;background:var(--tint);color:var(--accent-lab);padding:3px 8px;white-space:nowrap;vertical-align:middle}
+#trace-lab h1{font-size:24px;font-weight:700;line-height:1.4;letter-spacing:-.4px}
+#trace-lab #project{font:inherit;padding:0 4px 0 2px;gap:9px}
+#trace-lab #project:hover{background:var(--borderline)}
+#trace-lab #project svg{width:19px;height:19px;color:var(--mid)}
+#trace-lab #run{flex:none;min-width:125px}
+#trace-lab .desk{display:grid;grid-template-columns:minmax(0,1.83fr) minmax(323px,1fr);align-items:stretch;gap:18px;padding-bottom:22px}
+#trace-lab .leftside{display:flex;flex-direction:column;gap:16px;min-width:0}
+#trace-lab .pane{background:var(--paper);border:var(--line);border-radius:var(--round);box-shadow:0 2px 4px #18253004,0 1px 2px #18253003;position:relative;min-width:0;overflow:hidden}
+#trace-lab .canvas{background-color:light-dark(#fcfdfd,#20252b);background-image:radial-gradient(var(--dots) .82px,transparent .95px);background-size:15px 15px;background-position:2px 3px}
+#trace-lab .cbar{display:flex;align-items:center;gap:8px;padding:12px 15px 0}
+#trace-lab .status{display:inline-flex;gap:8px;font-size:12px;color:var(--mid);align-items:center;line-height:1.5;font-weight:500;letter-spacing:.1px}
+#trace-lab .status:before{content:"";display:inline-block;background:var(--good);box-shadow:0 0 0 3px var(--green-bg);height:7px;width:7px;border-radius:50%;margin-left:4px}
+#trace-lab .status.pending:before{background:var(--accent-lab);box-shadow:0 0 0 3px var(--tint)}
+#trace-lab .cbar .outline{font-size:12px;padding:6px 10px}
+#trace-lab .cbar .g{width:15px;height:15px}
+#trace-lab .schematic{width:100%;display:flex;align-items:center;justify-content:center;padding:1px 3% 10px;position:relative}
+#trace-lab .schematic>svg{width:100%;display:block;height:auto;max-height:clamp(215px,20.3cqw,306px);overflow:visible}
+#trace-lab .film{display:flex;align-items:center;gap:10px;border-top:var(--line);background:var(--paper);padding:7px 14px;color:var(--mid);font-size:12px;min-height:44px}
+#trace-lab .film .ico{padding:4px}
+#trace-lab .film .g{height:15px;width:15px}
+#trace-lab .film .speed{font-size:12px;color:var(--mid);font-family:var(--mono);padding:4px}
+#trace-lab .film .speed svg{height:13px;width:13px}
+#trace-lab .track{display:flex;flex:1;gap:4px;align-items:center}
+#trace-lab .track button{border:0;border-radius:0;padding:9px 0;display:block;flex:1}
+#trace-lab .track button:before{content:"";display:block;border-radius:2px;height:4px;background:var(--borderline)}
+#trace-lab .track button.past:before{background:color-mix(in srgb,var(--tangerine) 46%,var(--borderline))}
+#trace-lab .track button.on:before{background:var(--tangerine)}
+#trace-lab .index{font-variant-numeric:tabular-nums;min-width:54px;text-align:center}
+#trace-lab .editor{display:flex;flex-direction:column;flex:1}
+#trace-lab .tabs{display:flex;align-items:center;min-height:45px;padding:0 10px 0 6px;border-bottom:var(--line);gap:2px}
+#trace-lab .tab{align-self:stretch;border-radius:0;padding:0 13px;color:var(--mute);font:500 13px var(--mono);position:relative;gap:7px}
+#trace-lab .tab[aria-selected=true]{color:var(--ink);font-weight:600}
+#trace-lab .tab[aria-selected=true]:after{content:"";height:2px;background:var(--tangerine);position:absolute;bottom:-1px;left:8px;right:8px}
+#trace-lab .tab[aria-selected=true] svg{color:var(--accent-lab)}
+#trace-lab .tab svg{height:16px;width:16px}
+#trace-lab .codebox{--height:clamp(255px,20.6cqw,320px);height:var(--height);position:relative;background:var(--paper);flex:1;min-height:var(--height);overflow:hidden}
+#trace-lab .gutter,#trace-lab .paint,#trace-lab #source{position:absolute;white-space:pre;tab-size:2;word-wrap:normal;overflow-wrap:normal;margin:0;box-shadow:none;font:14px/1.59 var(--mono);font-variant-ligatures:none;letter-spacing:0;background:none;border:0;border-radius:0;padding:13px 14px;inset:0 0 0 43px;overflow:hidden;resize:none}
+#trace-lab .gutter{inset:0 auto 0 0;user-select:none;color:var(--mute);text-align:right;width:43px;opacity:.76;padding-right:9px}
+#trace-lab .paint{pointer-events:none;color:var(--ink)}
+#trace-lab #source{width:calc(100% - 43px);height:100%;overflow:auto;color:transparent;caret-color:var(--ink);scrollbar-width:thin;outline-offset:-2px}
+#trace-lab #source::selection{background:#438cf637}
+#trace-lab .kw{color:light-dark(#923fac,#d692fb)}
+#trace-lab .fn{color:light-dark(#1360bb,#77bbfc)}
+#trace-lab .num{color:light-dark(#c6411b,#ff9669)}
+#trace-lab .val{color:light-dark(#097965,#6ed8b8)}
+#trace-lab .comment{color:var(--mute)}
+#trace-lab .foot{display:flex;gap:10px;align-items:center;min-height:31px;padding:4px 15px;border-top:var(--line);font-size:11.5px;color:var(--mute);background:var(--paper)}
+#trace-lab .foot svg{width:14px;height:14px}
+#trace-lab .coach{display:flex;flex-direction:column;min-width:0;position:relative}
+#trace-lab .ctop{padding:17px 18px 15px;border-bottom:var(--line)}
+#trace-lab .bot{width:37px;height:37px;flex:none}
+#trace-lab h2{font-size:17px;font-weight:650;line-height:1.45}
+#trace-lab .mode{font-size:12px;padding:5px 7px;gap:5px;border-radius:7px;color:var(--mid);background:var(--soft)}
+#trace-lab .mode .g{width:14px;height:14px}
+#trace-lab .phases{margin:16px 1px 0;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);justify-content:space-between}
+#trace-lab .phases b{display:flex;gap:5px;align-items:center;font-weight:500}
+#trace-lab .phases i{font:500 11px/18px var(--mono);width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--soft);border:var(--line)}
+#trace-lab .phases .here{color:var(--accent-lab);font-weight:600}
+#trace-lab .phases .here i{color:white;background:var(--tangerine);border-color:transparent}
+#trace-lab .phases .done i{color:var(--accent-lab);background:var(--tint);border-color:transparent}
+#trace-lab .phases .g{width:12px;height:12px}
+#trace-lab .phases em{flex:1;border-top:1px solid var(--borderline);margin:0 1px}
+#trace-lab .messages{position:relative;min-height:0;flex:1}
+#trace-lab #feed{position:absolute;inset:0;padding:18px 19px 10px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--borderline) transparent;overscroll-behavior:contain}
+#trace-lab .msg{white-space:pre-line;overflow-wrap:anywhere;font-size:14px;line-height:1.8;margin-bottom:16px}
+#trace-lab .msg.me{max-width:92%;width:fit-content;margin-left:auto;background:var(--tint);color:var(--ink);padding:8px 13px;border-radius:13px 13px 3px 13px}
+#trace-lab .msg.info{font-size:12px;text-align:center;color:var(--mute);margin-block:10px}
+#trace-lab .msg pre{background:var(--soft);border-radius:8px;padding:10px;white-space:pre-wrap;font:12px/1.6 var(--mono);margin-top:7px}
+#trace-lab .label{font-size:11.5px;letter-spacing:.4px;color:var(--accent-lab);display:inline-flex;align-items:center;gap:5px;font-weight:600;margin-bottom:5px}
+#trace-lab .label svg{width:15px;height:15px}
+#trace-lab .result{white-space:normal;border:var(--line);border-radius:11px;padding:11px 11px 9px;margin:11px 0 14px;background:var(--paper);font-size:12px;color:var(--mid)}
+#trace-lab .result .rhead{padding:0 4px 7px;color:var(--ink);font-weight:600;gap:6px}
+#trace-lab .rhead .g{width:16px;height:16px;color:var(--accent-lab)}
+#trace-lab .rhead .quiet{font-size:11px;font-weight:400}
+#trace-lab .matrix{display:grid;grid-template-columns:66px repeat(4,1fr);align-items:center;width:100%;gap:0;font-size:12px;padding:0 5px;text-align:center}
+#trace-lab .mtop{color:var(--mute);font-size:11px;line-height:24px}
+#trace-lab button.matrix{height:32px;border-radius:6px;font-weight:400}
+#trace-lab button.matrix[aria-pressed=true]{background:var(--soft);font-weight:600;color:var(--ink)}
+#trace-lab .matrix>span:first-child{justify-self:start;padding-left:5px;display:flex;gap:4px;align-items:center}
+#trace-lab .led{width:11px;height:11px;border-radius:50%;background:light-dark(#e5e9ee,#444d57);justify-self:center;border:1px solid #15274308}
+#trace-lab .led.lit{background:#ff5736;border:1px solid #eb4626;box-shadow:0 0 0 3px #fe67341c}
+#trace-lab .buttons{display:flex;align-items:flex-start;gap:7px;flex-wrap:wrap;margin-bottom:3px}
+#trace-lab .buttons button{font-size:13px;font-weight:400;border-radius:9px;text-align:left;justify-content:flex-start;color:var(--mid);padding:7px 10px;line-height:1.5;border:var(--line)}
+#trace-lab .buttons button svg{width:14px;height:14px;color:var(--mute)}
+#trace-lab .buttons button:hover{background:var(--tint);border-color:color-mix(in srgb,var(--accent-lab) 40%,transparent);color:var(--accent-lab)}
+#trace-lab .write{padding:9px 16px 15px}
+#trace-lab .tiprow{display:flex;align-items:center;margin-bottom:7px;min-height:30px}
+#trace-lab #hint{font-size:12.5px;color:var(--accent-lab);gap:5px;padding:5px 6px}
+#trace-lab #hint svg{width:16px;height:16px}
+#trace-lab #hint:hover{background:var(--tint)}
+#trace-lab #level{font-size:11px;color:var(--mute);padding-right:4px}
+#trace-lab .compose{background:var(--paper);border:1px solid light-dark(#d7dce2,#444b55);border-radius:13px;padding:11px 10px 9px 13px;box-shadow:0 1px 4px #1d2e4410}
+#trace-lab .compose:focus-within{border-color:var(--accent-lab)}
+#trace-lab #chat{box-shadow:none;border:0;display:block;resize:none;min-height:43px;height:43px;width:100%;font-size:13.5px;line-height:1.55;background:transparent;padding:0;margin-bottom:3px;outline-offset:3px}
+#trace-lab #chat::placeholder{color:var(--mute);opacity:.87}
+#trace-lab #send{width:32px;height:32px;border-radius:9px;padding:0}
+#trace-lab #send svg{width:19px;height:19px}
+#trace-lab .kbd{font-size:11px;color:var(--mute)}
+#trace-lab .shade{position:absolute;inset:0;background:#0b172a57;z-index:12;display:flex;align-items:flex-start;justify-content:center;padding:55px 14px 20px;backdrop-filter:blur(3px)}
+#trace-lab .dialogbox{width:min(100%,510px);background:var(--paper);border:var(--line);border-radius:17px;box-shadow:0 16px 60px #111c3326;max-height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#trace-lab .dialogbox.wide{width:min(100%,710px)}
+#trace-lab .dhead{border-bottom:var(--line);padding:14px 20px;position:sticky;top:0;background:var(--paper);z-index:1}
+#trace-lab .dbody{padding:19px 21px 22px;line-height:1.75;overflow-wrap:anywhere;font-size:14px}
+#trace-lab .dbody h3{font-size:14px;font-weight:650;margin:16px 0 4px}
+#trace-lab .dbody h3:first-child{margin-top:0}
+#trace-lab .dbody p{font-size:13.5px;color:var(--mid);margin-bottom:9px;white-space:pre-line}
+#trace-lab .dbody .buttons{margin-top:15px}
+#trace-lab .option{width:100%;text-align:left;justify-content:flex-start;gap:12px;border:var(--line);padding:14px;margin:5px auto;border-radius:12px;line-height:1.6}
+#trace-lab .option.selected{background:var(--tint);border-color:var(--accent-lab)}
+#trace-lab .option>span{text-align:left;display:block}
+#trace-lab .option .quiet{display:block;margin-top:3px;font-weight:400}
+#trace-lab .note{background:var(--soft);padding:12px 14px;border-radius:10px;color:var(--mid);font-size:13px;white-space:pre-line;margin:10px auto}
+#trace-lab .passed{background:var(--green-bg);color:var(--good);font-size:13px;padding:9px 12px;border-radius:9px;margin-bottom:10px;font-weight:600}
+#trace-lab .record{border-left:2px solid var(--borderline);padding:0 0 17px 16px;position:relative}
+#trace-lab .record:before{content:"";display:block;position:absolute;left:-5px;top:7px;width:8px;height:8px;background:var(--tangerine);border-radius:50%}
+#trace-lab .record p{margin:4px 0;font-size:13px}
+#trace-lab .record pre{white-space:pre-wrap;font:12px/1.5 var(--mono)}
+#trace-lab .rowpick{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 16px}
+#trace-lab .rowpick button{flex:1;white-space:nowrap;border:var(--line);padding:9px}
+#trace-lab .rowpick button[aria-pressed=true]{background:var(--tint);border-color:var(--accent-lab);color:var(--accent-lab)}
+#trace-lab .desk.big .coach,#trace-lab .desk.bigcode .canvas,#trace-lab .desk.bigboard .editor{display:none}
+#trace-lab .desk.big{display:block}
+#trace-lab .desk.bigboard .schematic>svg{max-height:none}
+#trace-lab .desk.bigcode .codebox{--height:585px}
+#trace-lab .desk.bigcode :is(.gutter,.paint,#source){font-size:16px}
+#trace-lab .mobile-only{display:none}
+#trace-lab .hotspot{min-width:26px;position:absolute;transform:translate(-50%,-50%);padding:0;border:1.5px solid transparent;border-radius:12px}
+#trace-lab .hotspot:hover:not(:disabled){border-color:var(--accent-lab);background:#ff6a2010}
+#trace-lab .result button.matrix{font-variant-numeric:tabular-nums}
+#trace-lab #feed .msg:last-child{margin-bottom:6px}
+#trace-lab .timeline-info{font-size:12px;color:var(--mute);margin:0 0 12px}
+#trace-lab .timeline-info summary{cursor:pointer}
+#trace-lab .timeline-info summary:hover{color:var(--accent-lab)}
+@container lab (min-width:981px) and (max-width:1100px){
+ #trace-lab .buttons button{font-size:12.5px;padding-inline:8px}
+ #trace-lab .ctop,#trace-lab #feed{padding-inline:15px}
+ #trace-lab .msg{font-size:13.5px}
+ #trace-lab .result{padding-block:9px}
+ #trace-lab .codebox{--height:268px}
+}
+@container lab (max-width:980px){
+ #trace-lab .desk{gap:12px;grid-template-columns:minmax(0,1.58fr) minmax(300px,1fr)}
+ #trace-lab .topin,#trace-lab .shell{padding-inline:15px}
+ #trace-lab .leftside{gap:12px}
+ #trace-lab .ctop,#trace-lab #feed{padding:14px}
+ #trace-lab .write{padding:8px 12px 12px}
+ #trace-lab .brief{padding-block:16px}
+ #trace-lab .msg{font-size:13.5px}
+ #trace-lab .phases{gap:4px}
+ #trace-lab .tab{padding-inline:9px;font-size:12.5px}
+ #trace-lab .film{gap:6px}
+ #trace-lab .codebox{--height:295px}
+ #trace-lab .gutter,#trace-lab .paint,#trace-lab #source{font-size:13px;line-height:1.65}
+ #trace-lab .paint,#trace-lab #source{padding-left:5px}
+ #trace-lab .result{padding:9px 7px 6px}
+ #trace-lab .buttons{gap:6px}
+ #trace-lab .buttons button{padding:6px 9px;font-size:12.5px}
+ #trace-lab .brief .desc{font-size:13px}
+ #trace-lab .topin{height:57px;gap:7px}
+ #trace-lab .cbar{padding:9px 10px 0}
+ #trace-lab .schematic{padding:5px 2% 10px}
+ #trace-lab .kbd{font-size:10px}
+}
+@container lab (max-width:820px){
+ #trace-lab .desk{grid-template-columns:minmax(0,1.48fr) minmax(280px,1fr)}
+ #trace-lab .desk:not(.big) .leftside{min-height:647px}
+ #trace-lab .desktopword{display:none}
+ #trace-lab .topin,#trace-lab .shell{padding-inline:12px}
+ #trace-lab .ctop,#trace-lab #feed{padding:12px}
+ #trace-lab .subtitle{font-size:13px}
+ #trace-lab .desc{font-size:12.5px}
+ #trace-lab .tab{padding-inline:8px}
+ #trace-lab .tabs{padding-inline:5px}
+ #trace-lab .schematic{padding-block:13px 17px}
+ #trace-lab .gutter,#trace-lab .paint,#trace-lab #source{font-size:12.5px}
+ #trace-lab .logo{width:30px;height:30px}
+ #trace-lab .buttons{gap:5px}
+ #trace-lab .kbd{display:none}
+ #trace-lab .result button.matrix{height:29px}
+ #trace-lab .mtop{font-size:10.5px;line-height:21px}
+ #trace-lab .matrix{grid-template-columns:57px repeat(4,1fr)}
+ #trace-lab .buttons button{font-size:12px;padding:6px 7px;gap:5px}
+ #trace-lab .msg{margin-bottom:11px}
+ #trace-lab .result{margin-block:8px 11px}
+ #trace-lab .cbar .outline{font-size:12px}
+}
+@container lab (min-width:661px) and (max-width:820px){
+ #trace-lab .topin .desktopword{display:inline}
+ #trace-lab .topin button{padding-inline:6px}
+ #trace-lab .desk:not(.big) .leftside{min-height:665px}
+ #trace-lab .desc{font-size:13px}
+ #trace-lab .brief{gap:8px}
+ #trace-lab .ctop,#trace-lab #feed{padding:12px 11px}
+}
+@container lab (max-width:660px){
+ #trace-lab .desk{display:flex;flex-direction:column}
+ #trace-lab .desk:not(.big) .leftside{display:contents}
+ #trace-lab .canvas{order:0}
+ #trace-lab .editor{order:2}
+ #trace-lab .coach{order:1}
+ #trace-lab .messages{flex:auto}
+ #trace-lab #feed{position:relative;max-height:420px;padding:14px 16px 3px}
+ #trace-lab .ctop{padding:13px 15px}
+ #trace-lab .phases{margin-top:11px}
+ #trace-lab .mobile-only{display:inline-flex}
+ #trace-lab .schematic{padding:4px 2% 10px}
+ #trace-lab .desk:not(.big) .schematic>svg{max-height:none}
+ #trace-lab .tab{font-size:13px}
+ #trace-lab .codebox{--height:337px}
+ #trace-lab .topin button{padding:6px}
+ #trace-lab .subtitle{display:none}
+ #trace-lab .brief{display:grid;grid-template-columns:1fr auto;padding:13px 0;gap:7px}
+ #trace-lab .brief>.spacer{display:none}
+ #trace-lab .heading{display:contents}
+ #trace-lab .heading .flex{grid-column:1;grid-row:1;gap:6px}
+ #trace-lab .desc{grid-column:1/-1;grid-row:2;margin-top:0}
+ #trace-lab #run{grid-column:2;grid-row:1;padding:8px 12px;min-width:0;font-size:13px}
+ #trace-lab h1{font-size:20px}
+ #trace-lab .desktopword{display:inline}
+ #trace-lab .topin{height:53px;gap:6px}
+ #trace-lab .shell{padding-inline:10px}
+ #trace-lab .result{max-width:440px;margin:10px auto}
+ #trace-lab #chat{font-size:16px;height:40px}
+ #trace-lab .write{padding-top:4px}
+ #trace-lab .dhead{padding:11px 14px}
+ #trace-lab .dbody{padding:15px}
+ #trace-lab .shade{padding:15px 7px}
+ #trace-lab .dialogbox{max-height:min(690px,95%)}
+ #trace-lab .film{min-height:40px;padding:5px 10px}
+ #trace-lab .foot{padding-inline:9px}
+}
+@container lab (max-width:470px){
+ #trace-lab .topin .desktopword,#trace-lab .tabs .desktopword,#trace-lab .small-hide{display:none}
+ #trace-lab h1{font-size:18px}
+ #trace-lab .brief .desc{font-size:12.5px}
+ #trace-lab .section-id{padding:3px 5px;font-size:11px}
+ #trace-lab .topin{gap:5px}
+ #trace-lab #project{gap:4px}
+ #trace-lab .topin .subtitle{display:inline-flex;font-size:12px;padding-left:9px}
+ #trace-lab .tab{padding:0 7px;font-size:12px}
+ #trace-lab .tab .g{width:13px}
+ #trace-lab .gutter{width:32px;padding-left:2px}
+ #trace-lab .paint,#trace-lab #source{left:32px}
+ #trace-lab #source{width:calc(100% - 32px)}
+ #trace-lab .rowpick button{padding:6px}
+ #trace-lab .cbar .outline{padding:5px 7px}
+}
+@container lab (max-width:380px){
+ #trace-lab .section-id,#trace-lab .topin .subtitle,#trace-lab .tab .g{display:none}
+ #trace-lab .film{gap:4px}
+ #trace-lab .topin .desktopword{display:inline;font-size:12px}
+ #trace-lab .topin .divider{display:none}
+ #trace-lab .topin{gap:2px;padding-inline:8px}
+ #trace-lab .topin button{gap:3px;padding:5px}
+ #trace-lab .brand{font-size:18px}
+ #trace-lab .foot{font-size:10px;gap:5px}
+}
+#trace-lab .desk:not(.bigcode) .codebox{--height:clamp(285px,21cqw,325px)}
+#trace-lab .desk:not(.bigcode) :is(#source,.gutter,.paint){line-height:clamp(17px,calc((var(--height) - 20px) / 15),21px);padding-top:9px;padding-bottom:9px}
+@container lab (max-width:660px){
+ #trace-lab .desk:not(.bigcode) .codebox{--height:323px}
+ #trace-lab .foot .mobile-only{padding:3px 6px;font-size:12px;color:var(--accent-lab);gap:2px}
+}
+@media (max-height:820px) and (min-width:1000px){
+ body>#trace-lab .topin{height:55px}
+ body>#trace-lab .brief{padding-block:12px}
+ body>#trace-lab .desk:not(.big) .schematic>svg{max-height:clamp(190px,27vh,222px)}
+ body>#trace-lab .desk:not(.big) .codebox{--height:clamp(214px,30vh,246px)}
+ body>#trace-lab .ctop{padding:10px 15px}
+ body>#trace-lab .phases{margin-top:10px}
+ body>#trace-lab .msg{margin-bottom:10px;font-size:13.5px}
+ body>#trace-lab .result{margin-block:8px;padding-block:8px}
+ body>#trace-lab .result button.matrix{height:27px}
+ body>#trace-lab .write{padding:6px 14px 11px}
+ body>#trace-lab #chat{min-height:32px;height:32px}
+ body>#trace-lab .desk{padding-bottom:12px}
+ body>#trace-lab .leftside{gap:12px}
+}
+</style>
+<div id="labwork">
+ <div class="top"><div class="topin">
+  <svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><rect x="0" y="0" width="36" height="36" rx="10" fill="#f35b2e"/><g stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21h5l4-11 6 16 4-11h4"/><circle cx="29" cy="15" r="1.4" fill="white"/></g></svg>
+  <span class="brand">循迹</span><span class="subtitle">Arduino 调试实验室</span>
+  <span class="spacer"></span>
+  <a id="localLink" hidden href="http://127.0.0.1:8765/" style="color:var(--accent-lab);font-size:12px;text-decoration:none">连接服务</a>
+  <button data-act="log" aria-label="调试记录"><i data-ic="history"></i><span class="desktopword">调试记录</span></button>
+  <button data-act="teacher" aria-label="教师视角"><i data-ic="cap"></i><span class="desktopword">教师视角</span></button>
+  <span class="divider"></span><button class="ico" data-act="help" aria-label="使用帮助"><i data-ic="help"></i></button>
+ </div></div>
+ <div class="shell">
+  <div class="brief">
+   <div class="heading">
+    <div class="flex"><span id="taskid" class="section-id"></span><h1><button id="project" data-act="tasks" aria-haspopup="dialog"></button></h1></div>
+    <p id="goal" class="desc"></p>
+   </div>
+   <span class="spacer small-hide"></span><button class="action" id="run" data-act="run"></button>
+  </div>
+  <div class="desk" id="desk">
+   <div class="leftside">
+    <section class="pane canvas" aria-label="电路仿真">
+     <div class="cbar"><span class="status" id="status"></span><span class="spacer"></span><button class="outline" data-act="test"><i data-ic="flask"></i>局部测试</button><button class="ico" id="bigboard" data-act="bigboard" aria-label="放大电路"><i data-ic="expand"></i></button></div>
+     <div class="schematic" id="schematic"></div>
+     <div class="film">
+      <button class="ico" data-act="prev" aria-label="上一步"><i data-ic="prev"></i></button>
+      <button class="ico" data-act="next" aria-label="下一步"><i data-ic="next"></i></button>
+      <span class="index" id="step"></span><div id="track" class="track"></div>
+      <span id="time" class="quiet small-hide"></span><button class="speed" data-act="speed" aria-label="播放速度" id="speed">1×</button>
+     </div>
+    </section>
+    <section class="pane editor" aria-label="项目文件">
+     <div class="tabs">
+      <button class="tab" data-act="code" id="tabCode" aria-selected="true"><i data-ic="code"></i>sketch.ino</button>
+      <button class="tab" data-act="diagram" id="tabDiagram" aria-selected="false"><i data-ic="braces"></i>diagram.json</button>
+      <span class="spacer"></span>
+      <button class="ico" data-act="reset" aria-label="恢复初始代码"><i data-ic="reset"></i><span class="quiet desktopword">还原</span></button>
+      <button class="ico" id="bigcode" data-act="bigcode" aria-label="放大编辑器"><i data-ic="expand"></i></button>
+     </div>
+     <div class="codebox"><pre class="gutter" id="numbers" aria-hidden="true"></pre><pre class="paint" id="colors" aria-hidden="true"></pre><textarea id="source" aria-label="程序编辑器" wrap="off" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea></div>
+     <div class="foot"><span id="fileState" class="flex"></span><span class="spacer"></span><span id="cursorpos"></span><span class="small-hide" id="lang"></span><button class="mobile-only" data-act="run"><i data-ic="play"></i>运行</button></div>
+    </section>
+   </div>
+   <section class="pane coach" aria-label="调试助手">
+    <div class="ctop"><div class="flex">
+      <svg class="bot" viewBox="0 0 44 44" aria-hidden="true">
+       <path d="M22 5v7" stroke="#ea552a" stroke-width="2.6"/><circle cx="22" cy="5" r="3.1" fill="#ff6a36"/>
+       <rect x="1" y="20" width="42" height="11" rx="4" fill="#e04e20"/>
+       <rect x="4" y="10" width="36" height="28" rx="11" fill="#fa6736"/><path d="M11 35v7l9-5" fill="#fa6736"/>
+       <rect x="8" y="15.5" width="28" height="17" rx="7.5" fill="#302d35" stroke="#ffb590" stroke-width="1.1"/>
+       <path d="M16.7 22v4m10.6-4v4" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>
+      </svg>
+      <h2>调试助手</h2><span class="spacer"></span>
+      <button class="mode" id="mode" data-act="mode"></button>
+    </div><div class="phases" id="phases"></div></div>
+    <div class="messages"><div id="feed" aria-live="polite"></div></div>
+    <div class="write">
+     <div class="tiprow"><button id="hint" data-act="hint"></button><span class="spacer"></span><span id="level"></span></div>
+     <div class="compose">
+      <textarea id="chat" rows="2" spellcheck="false" maxlength="450" aria-label="输入你的想法" placeholder="说说你的观察或猜想…"></textarea>
+      <div class="flex"><span class="kbd">Enter 发送 · Shift + Enter 换行</span><button class="mobile-only quiet" data-act="edit">编辑代码</button><span class="spacer"></span><button id="send" class="action" data-act="send" aria-label="发送"><i data-ic="up"></i></button></div>
+     </div>
+    </div>
+   </section>
+  </div>
+ </div>
+</div>
+<div id="shade" class="shade" hidden><section class="dialogbox" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dtitle">
+ <div class="dhead flex"><h2 id="dtitle"></h2><span class="spacer"></span><button class="ico" data-act="close" aria-label="关闭"><i data-ic="x"></i></button></div>
+ <div class="dbody" id="dbody"></div>
+</section></div>
+</div>
+<script>
+(()=>{
+'use strict';
+const root=document.getElementById('trace-lab');
+const $=id=>root.querySelector('#'+id);
+let service=null;
+if(location.protocol==='file:')$('localLink').hidden=false;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const paths={
+ history:'M3 11a9 9 0 1 1 2 6M3 4v7h6m3-4v5l3 2',
+ cap:'M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6m4-2v7',
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4.7 2.5Q12 12.5 12 14m0 3h.01',
+ down:'m6 9 6 6 6-6',up:'M12 20V4M5 11l7-7 7 7',
+ right:'M4 12h16m-6-6 6 6-6 6',reply:'M20 5v7a3 3 0 0 1-3 3H4m5-5-5 5 5 5',
+ flask:'M9 3h6m-5 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10',
+ expand:'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5',
+ shrink:'M9 4v5H4m16 0h-5V4M9 20v-5H4m11 5v-5h5',
+ prev:'M5 5v14M19 5 9 12l10 7z',next:'M19 5v14M5 5l10 7-10 7z',
+ play:'M6 4.5q0-1.5 1.4-.8L20 11q1.5 1 0 2L7.4 20.3q-1.4.7-1.4-.8z',pause:'M7 5h3v14H7zm7 0h3v14h-3z',
+ code:'m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18',
+ braces:'M8 3H6a2 2 0 0 0-2 2v4q0 3-2 3 2 0 2 3v4a2 2 0 0 0 2 2h2m8-18h2a2 2 0 0 1 2 2v4q0 3 2 3-2 0-2 3v4a2 2 0 0 1-2 2h-2',
+ reset:'M3 5v6h6M3 11a9 9 0 1 1 2.5 7',
+ x:'M6 6l12 12M6 18 18 6',check:'m4 12 5 5L20 6',
+ bulb:'M9 18h6m-5 3h4M8.5 15C8.5 13 5 12 5 8.5a7 7 0 1 1 14 0c0 3.5-3.5 4.5-3.5 6.5z',
+ pulse:'M2 12h5l3-8 4 16 3-8h5',save:'M4 15v4q0 2 2 2h12q2 0 2-2v-4M12 3v12m-5-5 5 5 5-5',
+ chip:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3'
+};
+function ic(name){return `<svg class="g" aria-hidden="true" viewBox="0 0 24 24" fill="${['pause','play'].includes(name)?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[name]}"/></svg>`}
+root.querySelectorAll('[data-ic]').forEach(el=>el.outerHTML=ic(el.dataset.ic));
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const rect=(x,y,w,h,r,f,attr='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${attr}/>`;
+const dot=(x,y,r,f,attr='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${attr}/>`;
+const tag=(x,y,t,size=6,col='#fff',weight=500)=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${col}" text-anchor="middle" font-family="Arial, sans-serif">${t}</text>`;
+const line=(d,color,w=1,attr='')=>`<path d="${d}" stroke="${color}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" fill="none" ${attr}/>`;
+const defs=`<defs>
+ <linearGradient id="tl-pcb" x2=".7" y2="1"><stop stop-color="#159dae"/><stop offset=".55" stop-color="#138ba3"/><stop offset="1" stop-color="#08768f"/></linearGradient>
+ <linearGradient id="tl-silver" x2=".1" y2="1"><stop stop-color="#89949f"/><stop offset=".17" stop-color="#f3f6f8"/><stop offset=".38" stop-color="#bdc7ce"/><stop offset=".78" stop-color="#e6e9ed"/><stop offset="1" stop-color="#7e8b99"/></linearGradient>
+ <linearGradient id="tl-red" x2="1" y2=".2"><stop stop-color="#831622"/><stop offset=".25" stop-color="#dd2531"/><stop offset=".63" stop-color="#e43b37"/><stop offset="1" stop-color="#a91824"/></linearGradient>
+ <linearGradient id="tl-chip" x2="0" y2="1"><stop stop-color="#454953"/><stop offset=".18" stop-color="#262b34"/><stop offset="1" stop-color="#1b1d24"/></linearGradient>
+ <linearGradient id="tl-tan" x2="1" y2="0"><stop stop-color="#9e7952"/><stop offset=".45" stop-color="#f8e3af"/><stop offset=".8" stop-color="#d2b785"/><stop offset="1" stop-color="#99714b"/></linearGradient>
+ <radialGradient id="tl-fire"><stop stop-color="#ffffdd"/><stop offset=".25" stop-color="#ffcc7b"/><stop offset=".6" stop-color="#ff4928"/><stop offset="1" stop-color="#ff2519"/></radialGradient>
+ <radialGradient id="tl-halo"><stop stop-color="#ff8b32" stop-opacity=".96"/><stop offset=".44" stop-color="#ff4a23" stop-opacity=".47"/><stop offset="1" stop-color="#ff3920" stop-opacity="0"/></radialGradient>
+ <pattern id="tl-holes" width="12" height="10" patternUnits="userSpaceOnUse"><rect x="3.2" y="2.3" width="5.6" height="5.7" rx="1.3" fill="#c7cbd0"/><rect x="4.1" y="3" width="3.8" height="3.6" rx=".8" fill="#737d88"/><path d="M4 3H8" stroke="#3d434b" stroke-width=".9"/></pattern>
+ <filter id="tl-shadow" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#0c1827" flood-opacity=".21"/></filter>
+ </defs>`;
+function uno(){
+ const dark='url(#tl-chip)',silver='url(#tl-silver)';
+ const pins=(x,y,labels,loc)=>rect(x-5,y-5,labels.length*10,10,1.5,dark)+repeat(labels.length,i=>rect(x+i*10-2.4,y-2.5,4.9,5,1,'#0c1118','stroke="#677279" stroke-width=".7"')+tag(x+i*10,y+loc,labels[i],labels[i].length>3?3.6:5.1,'#dcf6f9',600));
+ const cap=(x,y)=>dot(x,y+2,8,'#273237')+dot(x,y,7.4,silver)+dot(x,y,6,'#cbd7d9')+line(`M${x-4} ${y-4}v8`,'#607176',1.25);
+ const solder=(x,y)=>rect(x,y,9,4,1,silver)+rect(x+2,y,5,4,0,'#393c45');
+ return `<g filter="url(#tl-shadow)">
+ <path d="M23 40H242L253 51V59L267 73V200L254 214H23Z" fill="#075369" stroke="#075369" stroke-width="2"/>
+ <path d="M23 37H242L253 48V56L267 70V197L254 211H23Z" fill="url(#tl-pcb)" stroke="#08788c" stroke-width="1.8"/>
+ ${repeat(9,i=>line(`M${118+i*9} 52v${9+i*2}l20 20v17l-31 31v24`,'#087890',.85,'opacity=".62"'))}
+ ${repeat(8,i=>line(`M${160+i*11} 201v-14l-12-12v-39l30-30`,'#70cad1',.7,'opacity=".37"'))}
+ ${[[34,47],[38,201],[245,62],[253,194]].map(([x,y])=>dot(x,y,5.4,'#d8dbbd')+dot(x,y,3.65,'#576673')+dot(x,y+.6,3.1,'#eaeded')).join('')}
+ ${pins(65,46,['SCL','SDA','AREF','GND','13','12','~11','~10','~9','8'],13)}
+ ${pins(173,46,['7','~6','~5','4','~3','2','TX','RX'],13)}
+ ${pins(120,202,['','IOREF','RST','3V3','5V','GND','GND','VIN'],-8)}
+ ${pins(207,202,['A0','A1','A2','A3','A4','A5'],-8)}
+ ${tag(175,68,'DIGITAL   (PWM~)',5.2,'#e0f8ff',600)}
+ ${tag(153,184,'POWER',5.5,'#e0f8ff',600)}${tag(233,184,'ANALOG IN',5.5,'#e0f8ff',600)}
+ ${rect(2,75,52,45,3,'#5a6774')+rect(1,72,50,45,2,silver,'stroke="#839198"')}
+ ${rect(1,77,6,35,1,'#768692')+rect(4,78,3,33,0,'#bac4ce')+rect(17,78,11,5,1,'#8e9ba2')+rect(17,106,11,5,1,'#8e9ba2')}
+ ${rect(15,158,45,34,3,'#151b21')+rect(15,155,45,32,2,dark)+rect(11,155,11,33,2,'#151721')+rect(13,157,3,29,1,'#424751')+rect(28,160,24,22,3,'#181c23')}
+ ${rect(30,55,19,14,2,'#d2dde1')+dot(39.5,62,6,'#8b2532')+dot(39.5,61,5,'#ff5549')}
+ <g transform="translate(78 96) rotate(45)">
+ ${repeat(8,i=>rect(-11+3*i,-15,1.4,30,.4,silver)+rect(-15,-11+3*i,30,1.4,.4,silver))}${rect(-11,-11,22,22,1,dark)+dot(-7,-7,1.35,'#676e74')}
+ </g>
+ ${repeat(3,i=>solder(59+i*14,69)+solder(59+i*14,120)+solder(99,i*9+86))}
+ ${repeat(4,i=>solder(66,132+7*i)+solder(81,132+7*i)+solder(95,132+7*i))}
+ ${rect(39,128,20,18,1,dark)+rect(35,130,6,14,1,silver)+rect(54,131,6,12,1,silver)}
+ ${cap(74,178)+cap(94,178)}
+ ${rect(113,136,128,34,2,'#161c22')}
+ ${repeat(14,i=>rect(116+9*i,133,4,38,1,silver))}
+ ${rect(114,138,126,28,2,dark,'stroke="#484e55"')+dot(122,159,2.2,'#5c646b')}
+ ${tag(177,155,'ATMEGA328P-PU',7.4,'#a8adb3',600)}
+ ${rect(113,97,11,28,5,silver,'stroke="#8b9ba4"')+rect(115,100,7,22,4,'#e2e6ec')}
+ ${repeat(6,i=>rect(244+i%2*7,120+Math.floor(i/2)*7,7,7,1,'#273039')+rect(246+i%2*7,122+Math.floor(i/2)*7,3,3,.4,'#ecc881'))}
+ ${repeat(3,i=>tag(108,68+8*i,['L','TX','RX'][i],5.6)+rect(115,64+8*i,10,5,1,'#c6cfc5')+rect(117,64+8*i,6,5,.4,i===0?'#ffcd51':'#777979'))}
+ ${tag(245,90,'ON',5.8)+rect(240,95,10,5,1,'#b9c8bf')+rect(242,95,6,5,1,'#abff54')}
+ <path d="M161 94C152 78 137 80 137 94C137 108 152 110 161 94C170 78 185 80 185 94C185 108 170 110 161 94Z" fill="none" stroke="#ebfbfc" stroke-width="3.8"/>
+ ${line('M144 94h7m20 0h7m-3.5-3.5v7','#ebfbfc',1.8)}
+ ${tag(161,117,'ARDUINO',9.3,'#e9fbff',700)}
+ ${rect(194,83,40,22,5,'#e9fbff')+tag(214,99,'UNO',14,'#0d8397',800)}
+ ${tag(214,115,'R3',8,'#d3f2f5',700)}
+ </g>`
+}
+function wire(d,col,x,y,x2,y2){
+ return line(d,'#16213723',5,'transform="translate(.7 1.8)"')+line(d,col,3.9)+line(d,'#ffffff52',1,'transform="translate(-.55 -.7)"')+dot(x,y,2.5,col)+dot(x2,y2,2.5,col);
+}
+function lamp(x,id){
+ return `<g transform="translate(${x} 0)">
+ ${line('M-6 107v-21M6 107V86','#7a838a',3.2)+line('M-6 106v-19M6 106V87','#c6cdd2',1.4)}
+ ${line('M6 115v80','#8a939a',2.6)+line('M6 115v80','#e4e6e4',1.1)}
+ ${rect(-.3,135,12.6,35,5,'url(#tl-tan)','stroke="#986f41" stroke-width=".55"')}
+ ${['#b92b23','#ba2a21','#784021','#b88626'].map((col,j)=>rect(.25,[140,145,150,162][j],11.5,3,0,col)).join('')}
+ ${rect(-14,91,28,5,2,'#781323')+rect(-12,66,24,28,11,'url(#tl-red)')+rect(-12,80,24,13,1,'url(#tl-red)')}
+ <g id="lit${id}" opacity="0">${dot(0,81,40,'url(#tl-halo)')+rect(-14,90,28,6,2,'#ff3920')+rect(-12,66,24,28,11,'url(#tl-fire)')+rect(-12,83,24,9,2,'#ff4d20')+dot(0,80,17,'url(#tl-fire)')}</g>
+ ${line('M-7 79q0-6 5-8','#fff9',2.65)+line('M-8 88h16','#ffb083',1.4)}
+ </g>`
+}
+function drawBoard(){
+ const btn=task().button;
+ const pl=layout(),palette=['#e54335','#e99d1c','#139a77','#286cca'];
+ let art=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 666 248" role="img" aria-label="${btn?'按钮接 D2，LED 接 D5':'四只 LED 由左向右接在 D2、D3、D4、D5，各串联 220 欧电阻'}">
+ ${defs}${uno()}
+ <g filter="url(#tl-shadow)">
+ ${rect(303,55,351,158,8,'#c6cbd0')+rect(303,52,351,157,8,'#f6f6f5','stroke="#c8cdd0"')}
+ ${rect(307,122,343,15,3,'#e4e6e7')+line('M309 123H648','#d1d5d9',2)+line('M309 137H648','#fff',2)}
+ ${rect(322,70,312,50,1,'url(#tl-holes)')+rect(322,140,312,40,1,'url(#tl-holes)')+rect(322,190,312,10,1,'url(#tl-holes)')}
+ ${line('M321 64H635','#e85a57',1.55)+line('M321 185H635','#408ad2',1.5)}
+ ${[314,642].map(x=>tag(x,67,'+',11,'#dc3e41',600)+tag(x,189,'−',12,'#3471c5',700)+repeat(5,i=>tag(x,77+i*10,'abcde'[i],6,'#9b9fa7'))+repeat(4,i=>tag(x,147+i*10,'fghi'[i],6,'#9b9fa7'))).join('')}
+ </g>
+ ${wire('M170 202V223Q170 229 176 229H324Q330 229 330 223V195','#414753',170,202,330,195)}
+ ${tag(289,221,'GND',9.5,'currentColor',600)}`;
+ const ax=[360,432,504,576];
+ const px=p=>173+10*(7-p);
+ const jumper=(n,x,y,h,c)=>wire(`M${px(n)} 46V${h+6}Q${px(n)} ${h} ${px(n)+6} ${h}H${x-6}Q${x} ${h} ${x} ${h+6}V${y}`,c,px(n),46,x,y);
+ if(!btn) {
+   art+=repeat(4,i=>jumper(pl.pins[i],ax[i]+6,75,36-i*9.5,palette[i]));
+   art+=repeat(4,i=>lamp(ax[i]+12,i)+tag(ax[i]+13,236,'LED '+(i+1),12,'currentColor',600));
+ }else{
+   art+=jumper(pl.input,390,105,32,palette[2])+jumper(pl.pins[0],546,75,16,palette[0])+wire('M438 155V195','#3a4249',438,155,438,195);
+   art+=rect(390,106,48,48,4,'url(#tl-silver)','stroke="#737a80"')+rect(394,110,40,40,3,'#30333a')+dot(414,129,17,'#171d21')+dot(414,128,14,'#60646d')+dot(414,127,12,'#454952')+dot(414,130,14,'#f16433','id="pushed" opacity="0"');
+   art+=lamp(552,0)+tag(414,236,'按钮',12,'currentColor',600)+tag(552,236,'LED',12,'currentColor',600)
+ }
+ $('schematic').innerHTML=art+'</svg>';
+ const spots=btn?[[414,130,'切换按钮状态','togglebutton'],[552,82,'查看 LED 接线','pin']]:ax.map((x,i)=>[x+12,82,'查看 LED '+(i+1)+' 接线','pin']);
+ spots.forEach(([x,y,label,action],i)=>{
+  const hit=document.createElement('button');
+  hit.className='hotspot';hit.dataset.act=action;hit.dataset.val=btn?'0':String(i);
+  hit.setAttribute('aria-label',label);hit.dataset.x=x;hit.dataset.y=y;
+  $('schematic').append(hit)
+ });
+ placeSpots()
+}
+function placeSpots(){
+ const svg=$('schematic').firstElementChild;
+ if(!svg||!svg.getScreenCTM())return;
+ const m=svg.getScreenCTM(),offset=$('schematic').getBoundingClientRect();
+ $('schematic').querySelectorAll('.hotspot').forEach(hit=>{
+  const p=new DOMPoint(+hit.dataset.x,+hit.dataset.y).matrixTransform(m);
+  Object.assign(hit.style,{left:(p.x-offset.left)+'px',top:(p.y-offset.top)+'px',width:Math.max(30,m.a*50)+'px',height:Math.max(31,m.a*50)+'px'})
+ })
+}
+// 只执行课堂模板中明确定义的语句。电路与代码是两个独立的数据源。
+const chase=(list,bound)=>`const int leds[] = {${list}};
+
+void setup() {
+  for (int i = 0; i < 4; i++) {
+    pinMode(leds[i], OUTPUT);
+  }
+}
+
+void loop() {
+  for (int i = 0; i < ${bound}; i++) {
+    digitalWrite(leds[i], HIGH);
+    delay(500);
+    digitalWrite(leds[i], LOW);
+  }
+}`;
+const keyCode=(state,pin)=>`const int buttonPin = 2;
+const int ledPin = ${pin};
+
+void setup() {
+  pinMode(buttonPin, INPUT_PULLUP);
+  pinMode(ledPin, OUTPUT);
+}
+
+void loop() {
+  int value = digitalRead(buttonPin);
+  if (value == ${state}) {
+    digitalWrite(ledPin, HIGH);
+  } else {
+    digitalWrite(ledPin, LOW);
+  }
+}`;
+const ledGoal='让 4 盏 LED 从左到右依次点亮，每次只亮一盏，间隔 500 ms。';
+const buttonGoal='按下按钮时 LED 亮，松开时熄灭。按钮使用内部上拉，另一端接地。';
+const tasks=[
+ {name:'LED 跑马灯',goal:ledGoal,code:chase('2, 3, 6, 5',4),desc:'用四盏灯排查一次异常的点亮顺序。'},
+ {name:'按钮控制灯',goal:buttonGoal,button:true,code:keyCode('HIGH',5),desc:'观察按钮的两种状态，判断灯的反应。'},
+ {name:'跑马灯接力',goal:ledGoal,independent:true,code:chase('2, 3, 4, 5',3),desc:'独立练习 · 相似的现象会有相同的原因吗？'},
+ {name:'按键指示灯',goal:buttonGoal,button:true,independent:true,code:keyCode('LOW',7),desc:'迁移练习 · 换个电路，独立设计测试。'}
+];
+function circuit(button){
+ const parts=[{type:'wokwi-arduino-uno',id:'uno',top:45,left:0,attrs:{}}],connections=[];
+ const add=(a,b,c)=>connections.push([a,b,c,[]]);
+ (button?[5]:[2,3,4,5]).forEach((pin,i)=>{
+  const x=button?550:360+72*i,l='led'+(i+1),r='r'+(i+1);
+  parts.push({type:'wokwi-led',id:l,top:50,left:x,attrs:{color:'red'}},{type:'wokwi-resistor',id:r,top:124,left:x,rotate:90,attrs:{value:'220'}});
+  add('uno:'+pin,l+':A',['red','orange','green','blue'][i]);add(l+':C',r+':1','gray');add(r+':2','uno:GND.1','black');
+ });
+ if(button){parts.push({type:'wokwi-pushbutton',id:'btn',top:88,left:410,attrs:{color:'black'}});add('uno:2','btn:1.l','green');add('btn:2.l','uno:GND.1','black')}
+ return {version:1,author:'循迹',editor:'wokwi',parts,connections};
+}
+tasks.forEach(t=>t.net=circuit(t.button));
+let selected=0, sessions={}, s, shown, playing=false,timer=null,frame=0,speed=1,tab='code',maximized='',focusBefore,probe={},editTimer,saveTimer;
+const task=()=>tasks[selected];
+function layout(){
+ const {parts,connections}=task().net;
+ const pinFor=id=>Number(connections.find(w=>w[1]===id&&w[0].startsWith('uno:'))?.[0].slice(4));
+ return {pins:parts.filter(p=>p.type==='wokwi-led').map(p=>pinFor(p.id+':A')),input:pinFor('btn:1.l')};
+}
+function diagramText(){
+ const net=task().net,rows=xs=>xs.map(x=>'    '+JSON.stringify(x)).join(',\n');
+ return `{
+  "version": 1,
+  "author": "循迹",
+  "editor": "wokwi",
+  "connections": [
+${rows(net.connections)}
+  ],
+  "parts": [
+${rows(net.parts)}
+  ]
+}`;
+}
+function parse(src){
+ const uncommented=src.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,' ');
+ if(/\d\s+\d|(?:constint|intleds|inti|voidsetup|voidloop)\b/.test(uncommented))throw Error('请检查数字或声明中的空格，再重新运行。');
+ const clean=uncommented.replace(/\s+/g,'');
+ const invalid=()=>{throw Error('这段写法超出了当前模板。请保留程序结构，检查括号、分号和变量名。可修改引脚、模式、电平、循环边界和延时。')};
+ let p;
+ if(task().button){
+  let m=/^constintbuttonPin=(\d+);constintledPin=(\d+);voidsetup\(\)\{pinMode\(buttonPin,(INPUT_PULLUP|INPUT|OUTPUT)\);pinMode\(ledPin,(OUTPUT|INPUT|INPUT_PULLUP)\);\}voidloop\(\)\{intvalue=digitalRead\(buttonPin\);if\(value(==|!=)(HIGH|LOW|1|0)\)\{digitalWrite\(ledPin,(HIGH|LOW)\);\}else\{digitalWrite\(ledPin,(HIGH|LOW)\);\}\}$/.exec(clean);
+  if(!m)invalid();
+  p={input:+m[1],pins:[+m[2]],inmode:m[3],mode:m[4],op:m[5],cond:m[6],hi:m[7],lo:m[8],delay:900};
+  if(p.input===p.pins[0])throw Error('输入和输出声明使用了同一引脚，无法分别测试。请核对两处定义。');
+ }else{
+  let m=/^constintleds\[(?:4)?\]=\{(\d+),(\d+),(\d+),(\d+),?\};voidsetup\(\)\{for\(inti=(\d+);i(<=|<)(\d+);(?:i\+\+|\+\+i)\)\{pinMode\(leds\[i\],(OUTPUT|INPUT|INPUT_PULLUP)\);\}\}voidloop\(\)\{for\(inti=(\d+);i(<=|<)(\d+);(?:i\+\+|\+\+i)\)\{digitalWrite\(leds\[i\],(HIGH|LOW)\);delay\((\d+)\);digitalWrite\(leds\[i\],(HIGH|LOW)\);\}\}$/.exec(clean);
+  if(!m)invalid();
+  p={pins:m.slice(1,5).map(Number),init:+m[5],end:+m[7]+(m[6]==='<='?1:0),mode:m[8],from:+m[9],to:+m[11]+(m[10]==='<='?1:0),hi:m[12],lo:m[14],delay:+m[13]};
+  if(p.end>4||p.to>4)throw Error('循环可能访问数组范围之外的位置。这个模板只有 4 个元素，请检查最后一次执行时的 i。');
+  if(p.delay<1||p.delay>5000)throw Error('请将延时设在 1 到 5000 ms 之间。');
+ }
+ if([p.input,...p.pins].some(x=>x>13))throw Error('这个模板只支持 D0 至 D13 的数字引脚。');
+ return p;
+}
+const isOut=(p,i)=>p.mode==='OUTPUT'&&(task().button||p.pins.slice(p.init,p.end).includes(p.pins[i]));
+const high=v=>v==='HIGH'||v==='1';
+function simulate(src){
+ const p=parse(src), hw=layout(), frames=[],errors=[],button=task().button;
+ const diff=p.pins.map((pin,i)=>pin===hw.pins[i]?null:`${button?'LED':'LED '+(i+1)} 的代码输出是 D${pin}，接线为 D${hw.pins[i]}。`).filter(Boolean);
+ const err=(kind,text)=>errors.push({kind,text});
+ if(button){
+  if(p.input!==hw.input)err('input','按钮接 D'+hw.input+'，输入读取了 D'+p.input+'。');
+  if(p.inmode!=='INPUT_PULLUP')err('input','目标要求启用内部上拉，目前使用 '+p.inmode+'。');
+  if(diff.length)err('mapping',diff.join(''));
+  if(!isOut(p,0))err('setup','LED 未配置为 OUTPUT。');
+  for(const pressed of [false,true]){
+   const unknown=p.input!==hw.input||p.inmode!=='INPUT_PULLUP',level=pressed?'LOW':'HIGH';
+   const yes=(high(p.cond)===high(level))===(p.op==='==');
+   const output=yes?p.hi:p.lo;
+   frames.push({pressed,label:pressed?'按下':'松开',level:unknown?'未知':level,output:unknown?'未知':output,lights:[unknown?null:isOut(p,0)&&!diff.length&&high(output)]});
+  }
+  if(!errors.some(e=>e.kind==='input')&&frames.some(f=>high(f.output)!==f.pressed))err('logic','按下读到 LOW，松开读到 HIGH。当前分支输出和目标不一致。');
+ }else{
+  if(diff.length)err('mapping',diff.join(''));
+  if(p.from!==0||p.to!==4)err('loop','loop() 访问的索引为 '+(p.to>p.from?p.from+' 到 '+(p.to-1):'空')+'，目标应依次覆盖 0 到 3。');
+  if(p.mode!=='OUTPUT'||p.init!==0||p.end!==4)err('setup','setup() 没有将四路全部设为 OUTPUT。');
+  if(p.delay!==500)err('timing','延时为 '+p.delay+' ms，目标为 500 ms。');
+  if(p.hi!=='HIGH'||p.lo!=='LOW')err('logic','点亮与熄灭的指令没有形成所需的单灯序列。');
+  const state={};
+  for(let i=p.from;i<p.to;i++){
+   const pin=p.pins[i];state[pin]=isOut(p,i)&&high(p.hi);
+   frames.push({i,pin,lights:hw.pins.map(pin=>!!state[pin]),label:'第 '+(frames.length+1)+' 步'});
+   state[pin]=isOut(p,i)&&high(p.lo);
+  }
+  if(!frames.length)frames.push({lights:hw.pins.map(()=>false),label:'未进入'});
+ }
+ return {p,frames,errors,ok:!errors.length,kind:errors[0]?.kind||'pass'};
+}
+const lampView=f=>f.lights.some(x=>x===null)?'不确定':f.lights.map((on,i)=>on?('LED '+(i+1)):'').filter(Boolean).join('、')||'全灭';
+const brief=r=>r.frames.map(f=>task().button?f.label+'时'+(f.lights[0]===null?'未知':f.lights[0]?'灯亮':'灯灭'):lampView(f)).join(' → ');
+const when=()=>new Date().toLocaleTimeString('zh-CN',{hour12:false});
+function fresh(){
+ const t=task(),r=simulate(t.code);
+ return {code:t.code,ran:t.code,ind:!!t.independent,phase:0,level:0,maxLevel:0,hints:0,strategy:'',steps:0,finished:false,round:1,entries:[],messages:[],actions:[],log:[{time:when(),what:service?'模板预览':'初始仿真',detail:brief(r),code:t.code}],need:'尚无足够证据',lesson:'先收集学生的观察',evidence:'',lastProbe:null,draft:''}
+}
+function record(what,detail='',data={}){
+ s.log.push({time:when(),what,detail,...data});
+}
+function keep(){
+ if(!s)return;
+ s.draft=$('chat').value;
+ const copy=JSON.parse(JSON.stringify(s));
+ copy.log=copy.log.slice(-12).map(({code,...x})=>x);
+ copy.messages=copy.messages.slice(-8);
+ copy.entries=copy.entries.slice(-3);
+ const others={};
+ for(const [k,x] of Object.entries(sessions))if(+k!==selected){
+  others[k]={code:x.code,ran:x.ran,ind:x.ind,finished:x.finished,phase:x.phase,used:x.used,entries:x.entries.slice(-1),draft:x.draft,round:x.round,strategy:x.strategy,hints:x.hints}
+ }
+ const reduced={version:2,selected,others,state:copy};
+ const api=window.openai;
+ if(api?.setWidgetState){
+  const bytes=()=>new TextEncoder().encode(JSON.stringify(reduced)).length;
+  while(bytes()>14600&&copy.log.length)copy.log.shift();
+  while(bytes()>14600&&copy.messages.length>2)copy.messages.shift();
+  if(bytes()<14600){
+   try{api.setWidgetState({modelContent:{experiment:task().name,phase:s.phase,complete:s.finished},privateContent:reduced}).catch(()=>{})}catch{}
+  }
+ }else{
+  try{localStorage.setItem('trace-lab-v2',JSON.stringify({version:2,selected,sessions}))}catch{}
+ }
+}
+function getSaved(){
+ const value=window.openai?.widgetState;
+ if(value)return value.privateContent||value;
+ try{return JSON.parse(localStorage.getItem('trace-lab-v2'))}catch{return null}
+}
+function editorPaint(){
+ const area=$('source'),v=area.value;
+ $('numbers').textContent=v.split('\n').map((_,i)=>i+1).join('\n')+'\n';
+ const token=/\/\/[^\n]*|"(?:[^"\\]|\\.)*"|\b(?:const|int|for|if|else|void|INPUT_PULLUP|INPUT|OUTPUT|HIGH|LOW|setup|loop|digitalRead|digitalWrite|pinMode|delay|\d+)\b/g;
+ let pos=0,out='';for(const m of v.matchAll(token)){
+  const val=m[0],cl=val.startsWith('//')?'comment':/^\d/.test(val)?'num':/^[A-Z"]/.test(val)?'val':/^(void|for|if|else|const|int)$/.test(val)?'kw':'fn';
+  out+=esc(v.slice(pos,m.index))+'<span class="'+cl+'">'+esc(val)+'</span>';pos=m.index+val.length
+ }
+ $('colors').innerHTML=out+esc(v.slice(pos))+'\n ';
+ $('fileState').innerHTML=tab==='diagram'?ic('chip')+' 固定接线 · 只读':s.code===s.ran?ic('check')+' 已运行':'已修改 · 待运行';
+ $('lang').textContent=tab==='diagram'?'JSON':'Arduino C++';
+ syncScroll();cursor();
+}
+function syncScroll(){
+ $('numbers').scrollTop=$('colors').scrollTop=$('source').scrollTop;$('colors').scrollLeft=$('source').scrollLeft;
+}
+function cursor(){
+ const a=$('source'),part=a.value.slice(0,a.selectionStart).split('\n');
+ $('cursorpos').textContent='行 '+part.length+'，列 '+(part.at(-1).length+1);
+}
+function openTab(name){
+ tab=name;
+ $('tabCode').setAttribute('aria-selected',tab==='code');$('tabDiagram').setAttribute('aria-selected',tab!=='code');
+ $('source').readOnly=tab==='diagram';$('source').value=tab==='diagram'?diagramText():s.code;
+ $('source').scrollTop=$('source').scrollLeft=0;$('source').setSelectionRange(0,0);editorPaint()
+}
+function flushCode(){
+ clearTimeout(editTimer);
+ if(s.code!==[...s.log].reverse().find(e=>e.code)?.code&&s.code!==s.ran){
+   const last=s.log.at(-1),item={time:when(),what:'修改程序',detail:'编辑 sketch.ino',code:s.code};
+   if(last.what==='修改程序')s.log[s.log.length-1]=item;else s.log.push(item)
+ }
+}
+function runBtn(){
+ $('run').innerHTML=playing?ic('pause')+'暂停仿真':ic('play')+'运行仿真';
+}
+function paintFrame(i){
+ const n=shown.frames.length;
+ frame=((i%n)+n)%n;const f=shown.frames[frame];
+ f.lights.forEach((on,j)=>$('lit'+j).setAttribute('opacity',on?'1':'0'));
+ if($('pushed'))$('pushed').setAttribute('opacity',f.pressed?'1':'0');
+ $('status').textContent=s.code!==s.ran?'已修改 · 旧结果':playing?'正在仿真':shown.ok?'验证通过':s.paused?'已暂停':'仿真回放';
+ $('status').classList.toggle('pending',s.code!==s.ran);
+ $('step').textContent=task().button?f.label:(frame+1)+' / '+n+' 步';
+ $('time').textContent=task().button?(f.lights[0]===null?'电平未知':f.lights[0]?'LED 亮':'LED 灭'):(frame*shown.p.delay)+' ms';
+ $('speed').innerHTML=speed+'×'+ic('down');
+ $('track').innerHTML=repeat(n,k=>`<button data-act="frame" data-val="${k}" aria-label="查看${shown.frames[k].label}" aria-pressed="${k===frame}" class="${k===frame?'on':k<frame?'past':''}"></button>`);
+ root.querySelectorAll('.matrix[data-val]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.val===frame));
+ $('schematic').setAttribute('aria-label',f.label+'，'+lampView(f));runBtn();
+ if(service)service.decorate()
+}
+function halt(){clearTimeout(timer);playing=false;runBtn()}
+function seek(i){
+ halt();s.paused=true;paintFrame(i);
+}
+function tick(){
+ if(!playing)return;
+ timer=setTimeout(()=>{
+   if(frame===shown.frames.length-1){halt();s.paused=false;paintFrame(0);return}
+   paintFrame(frame+1);tick()
+ },Math.max(65,shown.p.delay/speed))
+}
+function fitScreen(type){
+ maximized=type===maximized?'':type;
+ $('desk').className='desk'+(maximized?' big '+maximized:'');
+ for(const id of ['bigcode','bigboard']){
+  $(id).innerHTML=ic(id===maximized?'shrink':'expand');$(id).setAttribute('aria-label',id===maximized?'返回实验台':id==='bigcode'?'放大编辑器':'放大电路')
+ }
+}
+const skills={
+ mini:{name:'最小系统法',goal:'单独驱动待测 LED，判断异常是否依赖完整控制逻辑。',limit:'必须保留原引脚和配置。单测成功只说明该部分能独立工作，仍需回到完整程序验证。'},
+ compare:{name:'对照法',goal:'把正常与异常通道放在一起，逐项核对控制指令、输出配置和接线。',limit:'一次比较一个条件，发现差异后还要用一次修改验证因果关系。'},
+ trace:{name:'信息流追踪法',goal:'沿着输入读数、条件判断、输出指令和灯的反应，找到首次偏离预期的环节。',limit:'读数正确不代表分支或输出一定正确，需要继续追踪。'}
+};
+const suggested=()=>['logic','input'].includes(shown.kind)&&task().button?'trace':['loop','timing','logic'].includes(shown.kind)?'compare':'mini';
+const currentSkill=()=>s.strategy||suggested();
+const fade=()=>Object.entries(sessions).some(([i,x])=>+i!==selected&&x.finished&&x.used?.includes(currentSkill()));
+const dirty=()=>s.code!==s.ran;
+function push(text,other={}){
+ s.messages.push({text,...other});
+}
+function student(text){
+ push(text,{me:true});record(s.ind?'独立笔记':'学生发言',text)
+}
+function tell(text,actions=[],meta={}){
+ s.actions=actions;
+ if(s.ind)return;
+ push(text,meta);record('助手反馈',text,{support:s.level,skill:s.strategy,need:s.need,lesson:s.lesson});
+ if(service)service.coach(s.messages.at(-1),s.log.at(-1))
+}
+function decisions(need,lesson,level){
+ s.need=need;s.lesson=lesson;s.level=level;s.maxLevel=Math.max(s.maxLevel,level)
+}
+const quick=(text,a='say',v='')=>[text,a,v];
+const editAction=quick('去修改代码','edit');
+const runAction=quick('重新运行','run');
+const testAction=quick('设计局部测试','test');
+function observed(r=shown){
+ if(task().button)return r.frames.every(f=>f.lights[0]===false)?'两种状态下灯都不亮':r.frames.some(f=>f.lights[0]===null)?'电平不确定':r.ok?'按下亮，松开灭':r.frames.every(f=>f.lights[0])?'灯一直亮':'灯的亮灭和预期相反';
+ if(r.kind==='timing')return '每一步亮的时间不对';
+ const blank=r.frames.findIndex(f=>!f.lights.some(Boolean));
+ return blank>=0?'第 '+(blank+1)+' 步没有灯亮':r.frames.length!==4?'只执行了 '+r.frames.length+' 步':'我想核对点亮顺序';
+}
+function matrix(){
+ const btn=task().button;
+ return `<div class="result">
+ <div class="rhead flex">${ic('pulse')}${service&&!shown.capture?'示例预览':dirty()?'上次运行结果':'运行结果'}<span class="spacer"></span><span class="quiet">点击回看</span></div>
+ <div class="matrix mtop">${btn?'<span>按钮</span><span style="grid-column:2/5">LED 状态</span><span>灯</span>':'<span>步骤</span>'+repeat(4,i=>'<span>LED '+(i+1)+'</span>')}</div>
+ ${shown.frames.map((f,i)=>`<button class="matrix" data-act="frame" data-val="${i}" aria-pressed="${frame===i}" aria-label="${f.label}，${lampView(f)}"><span>${f.label}</span>${btn?'<span style="grid-column:2/5">'+(f.lights[0]===null?'不确定':f.lights[0]?'点亮':'熄灭')+'</span>':''}${f.lights.map(on=>on===null?'<span>?</span>':'<i aria-hidden="true" class="led '+(on?'lit':'')+'"></i>').join('')}</button>`).join('')}
+ </div>`
+}
+function choices(actions){
+ return `<div class="buttons">${actions.map(([t,a,v])=>`<button data-act="${esc(a)}" data-val="${esc(v||t)}">${ic(a==='say'?'reply':a==='test'?'flask':'right')}${esc(t)}</button>`).join('')}</div>`
+}
+function launchActions(){
+ return [quick(observed()),quick(task().button?'我想看看按钮读数':'我怀疑是循环的问题')]
+}
+function renderCoach(scroll=true){
+ $('mode').innerHTML=(s.ind?'独立模式':'引导模式')+ic('down');
+ $('phases').innerHTML=['观察','假设','测试','复盘'].map((t,i)=>`${i?'<em></em>':''}<b class="${s.finished||s.phase>i?'done':i===s.phase?'here':''}"><i>${s.finished||s.phase>i?ic('check'):i+1}</i>${t}</b>`).join('');
+ $('hint').innerHTML=s.ind?ic('code')+'查看代码':ic('bulb')+(s.phase===3?'复盘提示':s.level>0?'再给点提示':'给我一点提示');
+ $('level').textContent=s.ind?'已关闭提示':s.level?'L'+s.level+' · '+['','开放提问','方向提示','策略提示','操作指导','局部示范'][s.level]:'';
+ $('chat').placeholder=s.ind?'记下你的假设、测试或结论…':s.phase===3?'写下你的排查思路…':'说说你的观察或猜想…';
+ $('send').disabled=!$('chat').value.trim();
+ const showIntro=!s.messages.length;
+ let html=s.ind?'<div class="msg">独立练习期间，助手暂停提示。你可以测试电路、修改代码，在这里记录思路。</div>':'';
+ if(showIntro){
+  if(!s.ind)html=`<div class="msg">${service&&!shown.capture?'点击「运行仿真」，用固件实测结果核对下方预览。':fade()?'你已经做过类似的测试了。这次，试着自己选择排查方法。':task().button?'我记录了松开和按下按钮时的灯光变化。':'我跑了一轮，记下了每一步亮起的灯。'}${matrix()}对照实验目标，你观察到了什么？</div>`;
+  else html+=matrix();
+ }else{
+  html+='<details class="timeline-info"><summary>查看当前运行结果</summary>'+matrix()+'</details>';
+  html+=s.messages.map((m,i)=>`<div class="msg ${m.me?'me':m.info?'info':''}">${m.tag?'<div class="label">'+ic(m.icon||'bulb')+esc(m.tag)+'</div><br>':''}${esc(m.text)}${m.code?'<pre>'+esc(m.code)+'</pre>':''}${m.snap&&i===s.messages.length-1?matrix():''}</div>`).join('')
+ }
+ if(shown.ok&&!dirty()&&(!service||shown.capture))html+='<div class="passed flex">'+ic('check')+' 全部验收条件已通过</div>';
+ if(s.ind){
+  html+=choices(shown.ok&&!dirty()?s.finished?[quick('切换实验','tasks')]:[quick('完成复盘','finish'),quick('切换实验','tasks')]:showIntro?[]:[quick('查看运行结果','results')])
+ }else{
+  html+=choices(!s.actions.length&&showIntro?launchActions():s.actions)
+ }
+ const old=$('feed').scrollTop;$('feed').innerHTML=html;
+ $('feed').scrollTop=scroll&&!showIntro?$('feed').scrollHeight:showIntro?0:old;
+}
+function hint(){
+ if(s.ind){edit();return}
+ if(dirty()){tell('程序有了改动。先跑一轮，看看新结果是否符合你的预测。',[runAction]);return}
+ if(shown.ok){
+  decisions('反思与迁移','回顾证据，不补写学生未做过的实验',1);
+  tell('试着补全这两句话。\n“我先怀疑……，于是我测试了……”\n“看到……以后，我能排除……，但还不能排除……”',[quick('写下复盘','focus')]);
+  return
+ }
+ if(shown.kind==='timing'){
+   const level=Math.min(5,s.level+1);
+   s.strategy='compare';s.phase=2;s.hints++;
+   decisions('顺序与时间要求需要分别检查','对照程序延时和目标节拍',level);
+   const prompts=['除了亮灯顺序，实验目标还规定了什么？','留意相邻两步之间相差多少时间。','试试对照法。用单步按钮读出前两步的时间，再和目标间隔比较。','查看 loop() 中的 delay。它控制的是单步时长还是一整轮时长？','每步设定为 '+shown.p.delay+' ms，目标为 500 ms。保持其他条件不变，重新验证节拍。'];
+   record('请求提示','时序对照 · L'+level);
+   tell(prompts[level-1],[editAction],{tag:'时序对照 · L'+level});return
+ }
+ if(s.lastProbe&&s.lastProbe.key===s.strategy){evidenceHint();return}
+ const key=currentSkill(),skill=skills[key],btn=task().button;
+ const i=targetIndex(),name=btn?'指示灯':'LED '+(i+1);
+ const data={
+  mini:[
+   '如果只想知道这盏灯能不能独立亮起来，你会先去掉哪一部分？',
+   '想一想，能不能暂时绕开'+(btn?'按钮判断':'跑马灯的循环')+'，让测试只涉及一盏灯？',
+   '试试最小系统法。保留 '+name+' 的原始配置，单独给它一次点亮信号。你预期会发生什么？',
+   '点「局部测试」，选「单灯」和 '+name+'，先预测，再运行。若它依旧不亮，接着核对输出引脚和实际接线。',
+   '下面的测试沿用原程序选中的引脚和模式。它去掉了控制逻辑，不能单凭结果判断接线是否正确。'
+  ],
+  compare:[
+   '有没有一组表现正常的情况可以用来作比较？',
+   '如果操作相同，正常与异常那一步还有什么不同？',
+   '可以用对照法。比较各通道的引脚、配置和循环实际访问情况。',
+   '打开「局部测试 → 对照」，逐列比较实际接线、程序输出和是否执行，找出第一处差异。',
+   '逐项对照，先选一个正常通道作为参照。若引脚一致但程序没有访问它，应检查循环范围。'
+  ],
+  trace:[
+   '从按下按钮到灯亮，中间有哪些信号发生了变化？',
+   '你知道程序在这两种状态下分别读到了什么吗？',
+   '试试信息流追踪法。先看按钮读数，再看判断走到了哪一支，最后看输出。',
+   '打开「局部测试 → 追踪」，分别看松开和按下时的输入与指令。用读到的值代入 if 条件。',
+   '使用内部上拉并接地时，松开读到 HIGH，按下读到 LOW。对照测试结果，哪条分支在驱动 LED？'
+  ]
+ };
+ const level=Math.min(5,s.level+1);
+ s.strategy=key;decisions(level>=4?'操作与程序性知识':'策略知识',level>=4?'示范局部操作，不提供修复代码':'逐步缩小待查范围',level);
+ s.hints++;s.phase=Math.max(1,s.phase);
+ let code='';
+ if(level===5){
+   code=key==='mini'?miniCode(i):key==='compare'?comparison():traceText();
+ }
+ record('请求提示',skill.name+' · L'+level);
+ tell(data[key][level-1],level>=3?[testAction,editAction]:level===2?[quick('我想单独测灯'),quick('我还没思路')]:[quick(btn?'先看按钮读数':'先排除循环的影响'),quick('我还没思路')],{tag:(level<3?'思考提示':skill.name)+' · L'+level,code})
+}
+function evidenceHint(){
+ const {key,index,lit}=s.lastProbe,btn=task().button,level=Math.min(5,Math.max(2,s.level+1));
+ const loop=btn?'按钮判断':'整个循环';
+ const mini=lit?[
+  '单独发送 HIGH 时灯能亮。回到原程序，它一定收到了同样的信号吗？',
+  btn?'沿着按钮读数检查 if 条件，看看哪种状态发出了 HIGH。':'选用对照法，比较各路灯的配置和访问情况。完整循环实际走到这盏灯了吗？',
+  btn?'在「局部测试」里选择追踪，对照按下和松开时的输出。':'对照 loop() 里的循环上限，数一数 i 可能取到哪些值。',
+  '单测成功只验证了这个输出通道。用下面的记录回到完整程序检查控制条件。'
+ ]:[
+  '去掉'+loop+'以后仍然没有亮。要让灯点亮，还需要哪些条件？',
+  '把你测到的输出与电路接线对照一下。它们指向同一个引脚吗？',
+  '点电路上刚才测试的那盏灯，查看它实际连接的引脚。再看测试程序中的 pin 和 pinMode。',
+  '下面是当前通道的记录。引脚必须一致，并且配置为输出，灯才会接收到预期的信号。'
+ ];
+ const prompts=key==='mini'?mini:key==='trace'?[
+   '读入的值符合你刚才的预测吗？它与灯的亮灭有什么关系？',
+   '把按下时的实际读数代入 if 条件，预测会走哪条分支。',
+   '如果按下时能发出 HIGH 但灯仍然不亮，就单独测输出。若没有发出 HIGH，检查判断条件。',
+   '用读数逐行检查输入、处理和输出。找出第一处和目标不一样的环节。'
+  ]:[
+   '先比较引脚编号。如果编号一致，还能继续检查哪一项？',
+   btn?'比较按钮读入位置、LED 输出位置与接线。都对应时，再检查电平变化。':'要区分两种情况。程序可能访问了另一个引脚，也可能没有访问这个数组元素。',
+   btn?'若引脚对应，下一次局部测试选「追踪」，比较两种状态下的读数。':'选中一行异常数据，逐一检查程序引脚、接线、输出配置和访问记录。',
+   '只改一处差异，然后运行完整程序，观察你预测的那一步是否发生了变化。'
+  ];
+ let code='';
+ if(level===5){
+  code=key==='mini'&&!lit?'程序 D'+shown.p.pins[index]+'　接线 D'+layout().pins[index]+'　输出配置 '+(isOut(shown.p,index)?'是':'否'):(key==='trace'||(key==='mini'&&btn))?traceText():comparison();
+ }
+ decisions('已有测试结果，正在解释证据','围绕刚才的结果缩小范围，不重复已完成的测试',level);
+ s.hints++;
+ const follow=key==='mini'?(lit&&btn?quick('追踪信号','test','trace'):quick('查看对照','test','compare')):key==='trace'?quick('单独测灯','test','mini'):btn?quick('追踪信号','test','trace'):quick('单独测灯','test','mini');
+ record('请求提示','证据分析 · L'+level);
+ tell(prompts[level-2],[follow,editAction],{tag:'证据提示 · L'+level,code})
+}
+function targetIndex(){
+ if(task().button)return 0;
+ const r=shown.frames.findIndex((f,i)=>!f.lights[i]);return r>=0?r:Math.min(3,shown.frames.length)
+}
+function propose(key){
+ s.strategy=key;s.phase=2;
+ decisions('已提出可验证的方案','保留学生的方案，先预测再动手',0);
+ const prompt={mini:'保留当前引脚与模式，去掉'+(task().button?'按钮判断':'循环')+'，单独驱动目标灯。你预计它会亮吗？',compare:'选一个正常通道作为参照。你想先比较程序里的配置，还是电路里的接线？',trace:'按下和松开时，你预计会读到什么？读数又会让程序走哪条分支？'};
+ tell(prompt[key],[testAction,quick('我不知道怎么操作')])
+}
+function respond(raw){
+ const text=raw.trim();if(!text)return;
+ const t=text.replace(/\s/g,'').toLowerCase();student(text);
+ if(s.ind){
+  if(shown.ok&&!dirty()&&!s.finished){s.entries.push(text);s.phase=3}
+  else if(!shown.ok)s.phase=Math.min(2,Math.max(1,s.phase));
+  return
+ }
+ if(dirty()){tell('先运行改过的程序，再对照你刚才的想法。',[runAction]);return}
+ if(shown.ok){
+  if(/怎么|提示|不会|不知道/.test(t)){hint();return}
+  if(t.length<6){tell('还记得哪次测试帮你缩小了范围吗？用一句话记下当时的证据。',[quick('写下复盘','focus')]);return}
+  s.entries.push(text);finish();return
+ }
+ if(/没思路|没想法|不清楚|不知道怎么办|没头绪|给.*提示|告诉我答案|直接.*(答案|修|改)|卡住|下一步|怎么办|不会了|不会排查|为什么呢/.test(t)){hint();return}
+ if(/怎么操作|怎么测|怎么做|如何测|不会测|不会操作|怎么查|怎么看|不会看|怎么输出/.test(t)){
+   s.level=Math.max(3,s.level);hint();return
+ }
+ if(task().button&&/上拉|按下.*(肯定|必然|应该|一定|就是|是)(高|1|high)|高电平是什么/.test(t)){
+   s.strategy='trace';s.phase=1;decisions('可能混淆了内部上拉与按下电平','先解释上拉，再请学生实测',2);
+   tell('内部上拉会让断开的输入保持高电平。这里按钮另一端接地，按下后输入端接到了哪里？用两种状态的读数验证一下。',[testAction,quick('我想单独测灯')],{tag:'概念提示'});return
+ }
+ if(/坏了|损坏|接触不良|烧了|灯坏|元件坏/.test(t)){
+   decisions('证据不足','区分能验证的假设与真实硬件状况',1);
+   tell('在这个仿真里我们只能核对代码、接线和目标。单凭灯没亮，无法判断元件有没有损坏。你想先验证哪个能测的原因？',[quick('单独测灯'),quick('对照接线和代码')]);return
+ }
+ if(/d[0-9]+.*d[0-9]+|不一致|引脚.*(错|不同|不对|不匹配)|编号.*错|边界|循环.*(少|次数|3次)|反了|判断.*反|不相同|漏掉了/.test(t)){
+   s.phase=2;decisions('已有具体故障假设','让学生自行做最小改动并验证',0);
+   tell('先保留其他条件，只改你怀疑的那一处。重新运行时，哪一步应该发生变化？',[editAction,testAction]);return
+ }
+ if(s.lastProbe&&/排除|不是循环|和循环无关|仍然|依旧|没亮|没有亮|还是不亮|即使|说明|能亮|读到|判断|是循环/.test(t)){
+   const pr=s.lastProbe;s.phase=2;decisions('解释测试证据','区分测试排除的原因与仍需检验的原因',1);
+   let txt=pr.key==='trace'?'把实测电平代入条件。按下时执行的是哪一支？它发出的指令符合目标吗？':pr.key==='compare'?'选择第一处差异，只改变对应的条件，看看异常是否随之消失。':pr.lit?'单独测试时这一路能点亮。回到完整程序，它在哪一步被访问？那次的信号和单测一样吗？':'即使去掉了'+(task().button?'按钮判断':'循环')+'，异常仍然存在。核对一下，信号发往哪个引脚？这盏灯实际接在哪里？';
+   tell(txt,[quick('对照程序与接线','test','compare'),editAction],{tag:'证据提示'});return
+ }
+ if(/单独|单测|最小|单灯|独立测|去掉|直接让|只让|只测|单个|不用循环|绕开/.test(t)){propose('mini');return}
+ if(/对比|对照|比一比|比较|接线|电路|引脚|数组|核对/.test(t)){propose('compare');return}
+ if(task().button&&/读取|输入|读数|信号|电平|追踪|串口|条件|判断/.test(t)){propose('trace');return}
+ if(!task().button&&/循环|for|次数|遍历/.test(t)){
+   s.phase=1;decisions('学生提出循环假设，尚未给出验证办法','支持现有假设，寻找能排除循环影响的测试',fade()?1:2);
+   tell(fade()?'怎么验证这个猜想？先说说你的测试方案。':'如果想暂时排除循环的影响，你能设计一个只改变这一项的测试吗？',[quick('不用循环，单独测灯'),quick('对照每一步的输出'),quick('我还没思路')]);return
+ }
+ if(/不亮|没亮|没有|灭|第[三四\d]|只执行|相反|漏|灯亮|亮了|状态|少一|有问题/.test(t)){
+   s.phase=1;decisions('已描述现象，原因待确认','先请学生提出假设',1);
+   tell(task().button?'从按钮到 LED，你觉得是读到的值有问题，还是处理这个值的方式有问题？':'其他灯的表现和预期一致吗？你觉得哪些原因可能让这一盏灯没有按时亮起？',task().button?[quick('先看按钮读数'),quick('单独测试输出')]:[quick('我怀疑是循环的问题'),quick('我想检查接线'),quick('我还没思路')]);return
+ }
+ decisions('表述尚不足以判断','用诊断性问题澄清当前困难',1);
+ tell('你现在主要卡在哪一步？可以选一个接近的情况，或具体说说你刚才做过的测试。',[quick('我还没思路'),quick('我不知道怎么操作'),quick('我想单独测灯')])
+}
+function review(){
+ s.phase=3;decisions('完成验证，等待反思','让学生解释证据和迁移条件',0);
+ const key=s.lastProbe?.key,hadMini=s.log.some(e=>e.skill==='mini'&&e.what==='测试结果');
+ if(!s.ind&&hadMini&&key==='compare'){
+  tell('你先用最小系统法单独测灯，再用对照法核对程序和接线。两次测试分别提供了什么证据？下次遇到蜂鸣器不响，你会保留哪些配置，暂时去掉哪些逻辑？',[quick('写下复盘','focus')],{tag:'策略复盘',icon:'check'});
+  return
+ }
+ const text=key==='mini'?'你刚才保留单灯配置，暂时去掉其他逻辑，这叫最小系统法。这次单测排除了什么？下次蜂鸣器不响，你会怎样单独验证它？':key==='compare'?'刚才用的是对照法。哪一处差异支持了你的判断？如果换一组元件，什么条件要保持不变？':key==='trace'?'刚才用的是信息流追踪法。你在哪一环发现了偏差？如果换成光线传感器，你会先看什么读数？':'你已经通过验证了。记录一下，哪条证据支持了你的修改？下次碰到类似现象，你会先测什么？';
+ if(!s.ind)tell(text,[quick('写下复盘','focus')],{tag:'策略复盘',icon:'check'})
+}
+function finish(){
+ if(!shown.ok||dirty())return;
+ if(!s.entries.length){$('chat').placeholder='先记下你的排查过程，再完成复盘…';$('chat').focus();return}
+ s.finished=true;s.phase=3;s.level=0;
+ if(s.lastProbe)s.used=[...new Set([...(s.used||[]),...s.log.filter(e=>e.what==='测试结果').map(e=>e.skill),s.lastProbe.key])];
+ record('完成复盘',s.entries.at(-1));
+ if(!s.ind)tell('复盘已保存到调试记录。试试独立练习，看看这次的办法在哪些条件下还适用。',[quick('选择下一个实验','tasks'),quick('查看调试记录','log')]);
+ else {push('复盘已保存。',{info:true});dialogTasks()}
+}
+function validate(measured=null){
+ if(playing){seek(frame);return}
+ flushCode();
+ const changed=dirty(),prev=shown;
+ let result;
+ try{result=measured||simulate(s.code)}catch(e){
+  record('未运行',e.message);openDialog('暂时无法仿真','<p>'+esc(e.message)+'</p><div class="note">电路保留上一次有效结果。可以返回编辑，或还原当前实验的初始代码。</div>'+choices([quick('返回编辑','edit'),quick('还原代码','reset')]));
+  return
+ }
+ const resume=s.paused&&!changed&&!measured;
+ s.paused=false;shown=result;s.ran=s.code;
+ if(!resume){
+  if(measured)s.measured={code:s.code,data:measured.capture};
+  if(changed){
+   s.finished=false;s.entries=[];s.steps++;s.round++;
+   push('第 '+s.round+' 轮 · '+brief(result),{info:true});
+   if(result.ok)review();
+   else{
+    s.phase=2;
+    if(result.kind!==prev.kind){s.strategy='';s.level=0}
+    decisions('根据改动重新收集证据',brief(prev)===brief(result)?'询问未变化的原因':'邀请比较两轮结果',1);
+    tell(result.kind==='timing'?'顺序已经符合目标了。再把相邻两步之间的时间和目标间隔作个比较。':brief(prev)===brief(result)?'这次的亮灯结果没有变化。你刚才改的条件，真的影响了待测灯吗？':'结果变了。对照目标，还有哪一步和预期不同？',[testAction,quick('再给我一点提示')],{snap:true});
+   }
+  }
+  record(result.ok?'验收通过':'运行仿真',brief(result),{code:s.code,frames:result.frames,capture:result.capture});s.lastProbe=changed&&!result.ok?null:s.lastProbe;
+ }
+ editorPaint();playing=true;paintFrame(resume?frame:0);renderCoach();tick();
+}
+function openDialog(title,body,wide=false){
+ if($('shade').hidden)focusBefore=document.activeElement;
+ $('dtitle').textContent=title;$('dbody').innerHTML=body;
+ $('dialog').classList.toggle('wide',wide);
+ $('shade').hidden=false;$('labwork').inert=true;$('dialog').scrollTop=0;
+ const top=root.getBoundingClientRect().top;
+ $('shade').style.paddingTop=Math.min(Math.max(root.clientWidth<700?12:45,16-top),Math.max(14,root.clientHeight-520))+'px';
+ $('shade').querySelector('button').focus({preventScroll:true})
+}
+function closeDialog(){
+ if($('shade').hidden)return;
+ $('shade').hidden=true;$('labwork').inert=false;
+ if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true})
+}
+function option(name,desc,act,v,chosen=false){
+ return `<button class="option ${chosen?'selected':''}" data-act="${act}" data-val="${v}"><span><strong>${esc(name)}</strong><span class="quiet">${esc(desc)}</span></span><span class="spacer"></span>${ic(chosen?'check':'right')}</button>`
+}
+function dialogTasks(){
+ openDialog('选择实验',tasks.map((t,i)=>option('0'+(i+1)+'　'+t.name+(sessions[i]?.finished?'　✓ 已复盘':''),t.desc,'switch',i,selected===i)).join('')+'<p style="margin-top:12px">切换实验会保留当前进度。独立练习默认关闭提示。</p>')
+}
+function help(){
+ if(service){service.help();return}
+ openDialog('如何使用实验台',`<h3>先观察，后修改</h3><p>点击「运行仿真」播放一轮。点进度条或左右单步按钮可停在任一步。点实验名可切换案例。</p>
+ <h3>带着预测做测试</h3><p>在「局部测试」里选择待测对象和预测。比较程序、接线和实测结果，再向助手解释你排除了什么。</p>
+ <h3>修改后重新验证</h3><p>直接编辑 sketch.ino，按 Ctrl + Enter 运行。diagram.json 对应固定电路，可查看接线。通过验收后，写下你的方法和证据，发送即可保存复盘。</p>
+ <h3>教学演示范围</h3><p>本地规则模拟助手和数字信号，未连接大模型、开发板或 Wokwi。仅支持预设程序结构内的引脚、模式、电平、循环范围和延时修改。按钮使用上拉输入模型，非输出脚按无法有效驱动 LED 处理。电路画面为简化示意，不模拟电流或元件损坏。</p>
+ <p>点「教师视角」可查看内部诊断。独立模式下输入框用作笔记。演示进度保存在本机或当前会话，可在调试记录中重开当前实验。</p>`)
+}
+function teacher(){
+ const r=shown,key=currentSkill(),skill=skills[key];
+ const alerts=dirty()?'<div class="note">程序已修改，以下是上次运行的诊断。</div>':'';
+ openDialog('教师视角 · '+task().name,`
+ <div class="flex"><span class="section-id">内部诊断</span><span class="quiet">学生对话中隐藏</span></div>
+ ${alerts}<div class="note">${esc(r.ok?'目标、接线和程序一致，验收通过。':r.errors.map(e=>e.text).join('\n'))}</div>
+ <h3>判断依据</h3><p>${esc(task().goal)}<br>程序输出引脚　${r.p.pins.map(x=>'D'+x).join(' / ')}<br>电路实际接线　${layout().pins.map(x=>'D'+x).join(' / ')}<br>运行结果　${esc(brief(r))}</p>
+ <h3>当前教学决策</h3>
+ <p>${s.ind?'独立模式，暂停策略提示。':r.ok?'转入验证与复盘。':(s.strategy?'已选择':'候选策略')+' · '+skill.name+'。'+(s.strategy?'沿用当前排查方向。':key==='trace'?'存在输入和条件分支，可逐段检查信号。':key==='compare'?'可以逐项比较相似通道。':'待测灯可以脱离其他控制逻辑运行。')}</p>
+ ${r.ok&&!s.lastProbe?'':'<p>'+skill.goal+'<br>'+skill.limit+'</p>'}
+ <div class="note">困难判断　${esc(s.need)}\n教学行动　${s.ind?'保留测试工具，仅记录学生操作':esc(s.lesson)}\n支持强度　${s.ind?'已撤除':s.level?'L'+s.level:'暂不提示'}　·　已请求 ${s.hints} 次提示\n${s.ind?'独立任务可由学生主动恢复引导。':fade()?'已有同策略复盘记录，优先让学生自行设计测试。':'按需从开放问题逐步增加到局部示范。'}</div>
+ <h3>提示层级</h3><p>L1 开放提问 → L2 方向引导 → L3 策略提示 → L4 操作指导 → L5 局部示范。学生提出可行方案后，助手停止追加步骤。</p>
+ <p>判断只针对本轮表现。规则原型不评定学生的整体能力。</p>
+ ${choices([quick('查看调试记录','log'),quick('切换学习模式','mode')])}`,true)
+}
+function logView(){
+ flushCode();
+ openDialog('调试记录 · '+task().name,`<div class="flex" style="flex-wrap:wrap;margin-bottom:18px"><span class="quiet">本次实验 · ${s.round} 轮仿真 · ${s.hints} 次提示</span><span class="spacer"></span><button class="outline" data-act="export">${ic('save')}导出记录</button></div>
+ ${[...s.log].reverse().map(e=>`<div class="record"><strong>${esc(e.what)}</strong>　<span class="quiet">${esc(e.time)}${e.support?' · L'+e.support:''}</span><p>${esc(e.detail)}</p>${e.code?'<details><summary class="quiet">查看当时的程序</summary><pre>'+esc(e.code)+'</pre></details>':''}</div>`).join('')}
+ <button class="outline" data-act="restart">${ic('reset')}重新开始本实验</button>`,true)
+}
+function download(){
+ const json=JSON.stringify({experiment:task().name,goal:task().goal,circuit:task().net,program:s.code,reflection:s.entries,events:s.log},null,2);
+ const a=document.createElement('a');a.download='循迹-'+task().name+'-调试记录.json';a.href=URL.createObjectURL(new Blob([json],{type:'application/json;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+ openDialog('导出记录','<p>已请求下载 JSON。若当前预览不支持下载，可以从下方复制记录。</p><textarea id="jsonout" readonly aria-label="记录 JSON" style="background:var(--soft);border:var(--line);border-radius:8px;width:100%;padding:12px;height:240px;resize:vertical;color:var(--ink);font:12px/1.7 var(--mono)">'+esc(json)+'</textarea>'+choices([quick('全选记录','selectall'),quick('返回记录','log')]))
+}
+function modeDialog(){
+ openDialog('学习模式',option('引导模式','结合你的观察和测试给出下一步问题，按需逐级提示。','setmode','guide',!s.ind)+option('独立模式','保留程序、电路和测试工具。助手暂停提示，仅记录调试过程。','setmode','ind',s.ind))
+}
+function miniCode(i){
+ const p=shown.p,pin=p.pins[i];return `const int pin = ${pin};
+void setup() {
+${isOut(p,i)?'  pinMode(pin, OUTPUT);':p.mode!=='OUTPUT'?'  pinMode(pin, '+p.mode+');':'  // 原程序没有配置这一路'}
+  digitalWrite(pin, HIGH);
+}
+void loop() {}`
+}
+function comparison(){
+ const {p,frames}=shown,hw=layout();
+ if(task().button)return `按钮　读取 D${p.input}　接线 D${hw.input}
+LED　 输出 D${p.pins[0]}　接线 D${hw.pins[0]}
+模式　${p.mode}`;
+ return '通道　 程序　 接线　 输出配置　 访问\n'+p.pins.map((pin,i)=>`LED ${i+1}　D${pin}　　 D${hw.pins[i]}　　 ${isOut(p,i)?'是':'否'}　　　 ${frames.some(f=>f.i===i)?'是':'否'}`).join('\n')
+}
+function traceText(){
+ return shown.frames.map(f=>`${f.label}　读入 ${f.level} → 输出 ${f.output} → ${f.lights[0]===null?'未知':f.lights[0]?'灯亮':'灯灭'}`).join('\n')
+}
+function startTest(key){
+ if(dirty()){openDialog('先更新仿真结果','<p>程序已经修改。请先运行当前版本，再用同一份程序做局部测试。</p>'+choices([runAction,quick('返回编辑','edit')]));return}
+ if(playing)seek(frame);
+ probe={key:key||s.strategy||(task().button?'trace':'mini'),index:null,pred:''};
+ if(!task().button&&probe.key==='trace')probe.key='mini';
+ testDialog();
+}
+function testDialog(){
+ const k=probe.key,btn=task().button;
+ const pick=(act,opts,value)=>'<div class="rowpick">'+opts.map(([v,display])=>`<button data-act="${act}" data-val="${v}" aria-pressed="${v===value}">${display}</button>`).join('')+'</div>';
+ let content=pick('method',btn?[['mini','单灯'],['trace','追踪'],['compare','对照']]:[['mini','单灯'],['compare','对照']],k);
+ if(k==='mini'){
+  if(btn)probe.index=0;
+  content+='<p>保留选中灯的引脚和输出配置，暂时去掉'+(btn?'按钮输入和条件判断':'跑马灯循环')+'，直接发送 HIGH。</p>';
+  if(!btn)content+='<h3>选择待测灯</h3>'+pick('lamp',shown.p.pins.map((_,i)=>[i,'LED '+(i+1)]),probe.index);
+  content+='<h3>预测结果</h3>'+pick('predict',[['会亮','会亮'],['不会亮','不会亮'],['不确定','不确定']],probe.pred);
+ }else if(k==='trace'){
+  content+='<p>分别读取按钮松开和按下时的电平，再查看每次的输出指令。</p><h3>按下时会读到什么？</h3>'+pick('predict',[['HIGH','HIGH'],['LOW','LOW'],['不确定','不确定']],probe.pred)
+ }else{
+  content+='<p>将当前程序的引脚定义和实际接线放到一起比较。'+(btn?'':'同时查看每个数组元素有没有被循环访问。')+'</p><h3>你预计引脚会一致吗？</h3>'+pick('predict',[['一致','一致'],['不一致','不一致'],['不确定','不确定']],probe.pred)
+ }
+ content+='<div class="flex"><span class="spacer"></span><button class="action" data-act="dotest" '+(!probe.pred||(k==='mini'&&probe.index===null)?'disabled':'')+'>'+ic('play')+'开始测试</button></div>';
+ openDialog('局部测试',content)
+}
+function runTest(measured=null){
+ const {key,index:i,pred}=probe,p=shown.p,hw=layout();let detail,question,lit,code;
+ if(key==='mini'){
+  lit=measured?measured.samples[0][hw.pins[i]]===1:isOut(p,i)&&p.pins[i]===hw.pins[i];
+  const other=hw.pins.indexOf(p.pins[i]);
+  const outcome=lit?'亮了':'没有亮'+(other>=0&&isOut(p,i)?'，LED '+(other+1)+' 亮了':'');
+  detail=`${task().button?'指示灯':'LED '+(i+1)+' '}${outcome}。${isOut(p,i)?'程序向 D'+p.pins[i]+' 输出了 HIGH。':'这一路未配置为有效输出。'}`;
+  code=miniCode(i);
+  question=lit?'这盏灯单独可以亮。完整程序中，它是在什么时候收到驱动信号的？':'去掉'+(task().button?'按钮判断':'循环')+'后，这盏灯还是没有亮。现在可以排除哪种解释？';
+ }else if(key==='trace'){
+  detail=traceText();question='从输入到输出，哪一步和预期第一次出现了差异？';
+ }else{
+  detail=comparison();question='哪一列出现了你预料之外的差异？这能解释运行现象吗？';
+ }
+ if(measured)detail+= '\n'+measured.engine+' · '+measured.size+' 字节固件';
+ s.lastProbe={key,index:i,pred,lit};s.strategy=key;s.phase=shown.ok?3:2;
+ s.evidence=detail;
+ decisions('已取得证据，等待学生解释','撤除操作指导，保留解释与验证任务',s.ind?0:1);
+ record('测试预测',skills[key].name+' · '+pred);record('测试结果',detail,{code,skill:key,capture:measured});
+ push('预测 · '+pred,{info:true});push(detail,{tag:skills[key].name+' · 测试结果',icon:'flask'});
+ const options=key==='mini'?[quick(lit?'单灯能亮':'还是不亮，说明什么？'),quick('对照程序与接线','test','compare'),editAction]:[quick('我想再做一次测试','test'),editAction];
+ if(!s.ind)tell(question,options);
+ renderCoach();keep();
+ const banner=key==='mini'?`<div class="flex" style="justify-content:center;padding:10px"><span style="display:inline-block;width:23px;height:23px;border-radius:50%;background:${lit?'#ff4a22':'#872630'};box-shadow:${lit?'0 0 20px #ff582d':'inset 0 -3px 5px #421020'}"></span> LED ${i+1}　${lit?'亮':'灭'}</div>`:'';
+ openDialog(skills[key].name+' · 测试结果',`<p>你的预测　${esc(pred)}</p>${banner}<div class="note">${esc(detail)}</div>${code?'<details><summary>查看单灯测试程序</summary><pre class="note" style="font:13px/1.65 var(--mono)">'+esc(code)+'</pre></details>':''}${s.ind?'':'<h3>'+esc(question)+'</h3>'}${choices([quick('回到实验台','close'),quick('再测一次','test',key)])}`)
+}
+function edit(){
+ if(maximized==='bigboard')fitScreen('bigboard');
+ if(tab!=='code')openTab('code');
+ $('source').focus();$('source').scrollIntoView({behavior:'smooth',block:'nearest'})
+}
+function activate(idx,reset=false){
+ clearTimeout(editTimer);halt();selected=idx;
+ if(reset||!sessions[idx])sessions[idx]=fresh();
+ s=sessions[idx];try{shown=simulate(s.ran);if(service&&s.measured?.code===s.ran)service.restoreTrace(shown,s.measured.data)}catch{sessions[idx]=s=fresh();shown=simulate(s.ran)}
+ s.paused=false;frame=0;speed=1;fitScreen('');
+ $('project').innerHTML=esc(task().name)+ic('down');$('taskid').textContent='实验 0'+(idx+1);$('goal').textContent=task().goal;
+ $('chat').value=s.draft||'';drawBoard();paintFrame(0);openTab('code');renderCoach();
+}
+function restore(saved){
+ const idx=saved?.version===2&&Number.isInteger(saved.selected)&&tasks[saved.selected]?saved.selected:0;
+ sessions={};
+ if(saved?.version===2){
+  if(saved.sessions)sessions=saved.sessions;
+  else if(saved.state){
+    for(const [k,v] of Object.entries(saved.others||{}))if(tasks[k]){
+     selected=+k;sessions[k]=Object.assign(fresh(),v)
+    }
+    sessions[idx]=saved.state;
+  }
+ }
+ activate(idx)
+}
+function send(){
+ const text=$('chat').value.trim();
+ if(!text)return;
+ $('chat').value='';s.draft='';respond(text);renderCoach();keep()
+}
+function handle(action,value){
+ switch(action){
+  case 'run':closeDialog();if(service){service.run();return}validate();break;
+  case 'frame':seek(+value);if(!$('shade').hidden)closeDialog();break;
+  case 'togglebutton':seek(frame+1);break;
+  case 'pin':{
+    const n=+value,pin=layout().pins[n],name=task().button?'LED':'LED '+(n+1);
+    record('查看接线',name+' · D'+pin);
+    openDialog(name+' 的接线','<div class="note">D'+pin+' → '+name+' 正极 → 负极 → 220 Ω 电阻 → GND</div><p>这是 diagram.json 中的连接。你可以对照程序，看它向哪里发送了信号。</p>'+choices([quick('查看接线文件','netview'),quick('单独测试这盏灯','one',String(n))]));break
+  }
+  case 'netview':closeDialog();if(maximized==='bigboard')fitScreen('bigboard');openTab('diagram');$('source').scrollIntoView({block:'nearest'});break;
+  case 'one':startTest('mini');if(!dirty()){probe.index=+value;testDialog()}return;
+  case 'next':seek(frame+1);break;
+  case 'prev':seek(frame-1);break;
+  case 'speed':openDialog('播放速度',[.5,1,2].map(n=>option(n+'×',n===1?'按程序设定的时间播放':n===.5?'放慢，方便逐步观察':'加速回放','setspeed',n,n===speed)).join(''));return;
+  case 'setspeed':speed=+value;closeDialog();paintFrame(frame);break;
+  case 'bigboard':case 'bigcode':fitScreen(action);break;
+  case 'code':case 'diagram':openTab(action);break;
+  case 'close':closeDialog();return;
+  case 'tasks':dialogTasks();return;
+  case 'mode':modeDialog();return;
+  case 'setmode':{
+    closeDialog();const ind=value==='ind';
+    if(ind!==s.ind){
+     s.ind=ind;s.level=0;record('切换模式',ind?'独立模式':'引导模式');
+     s.messages=[];s.actions=[];
+     if(!ind&&shown.ok&&!dirty())review();
+     else if(!ind&&s.lastProbe)tell('你已获得一条测试证据。这个结果能排除哪种可能？',[testAction,editAction]);
+     renderCoach()
+    }break;
+  }
+  case 'teacher':teacher();return;
+  case 'help':help();return;
+  case 'log':logView();return;
+  case 'export':download();return;
+  case 'selectall':$('jsonout').select();return;
+  case 'switch':flushCode();s.draft=$('chat').value;closeDialog();activate(+value);break;
+  case 'restart':openDialog('重新开始本实验','<p>将清空当前实验的修改、笔记和调试记录，其他实验的进度不变。</p>'+choices([quick('保留进度','close'),quick('确认重新开始','restartnow')]));return;
+  case 'restartnow':closeDialog();activate(selected,true);break;
+  case 'reset':openDialog('还原初始代码','<p>用当前实验的初始代码替换编辑器内容，调试记录会保留。</p>'+choices([quick('取消','close'),quick('确认还原','resetnow')]));return;
+  case 'resetnow':closeDialog();flushCode();halt();s.code=task().code;s.finished=false;s.entries=[];s.strategy='';s.lastProbe=null;s.phase=0;s.level=0;s.messages=[];s.actions=[];s.round++;s.ran=s.code;s.measured=null;shown=simulate(s.code);record(service?'还原至模板预览':'还原并运行',brief(shown),{code:s.code});s.paused=false;openTab('code');paintFrame(0);renderCoach();break;
+  case 'hint':hint();renderCoach();break;
+  case 'send':send();return;
+  case 'focus':$('chat').focus();return;
+  case 'edit':closeDialog();edit();break;
+  case 'say':respond(value);renderCoach();break;
+  case 'test':startTest(value==='compare'||value==='mini'||value==='trace'?value:'');return;
+  case 'method':probe.key=value;probe.pred='';testDialog();return;
+  case 'lamp':probe.index=+value;testDialog();return;
+  case 'predict':probe.pred=value;testDialog();return;
+  case 'dotest':if(service)service.test();else runTest();return;
+  case 'results':openDialog('最近一次仿真','<div class="note">'+esc(brief(shown))+'</div>'+choices([quick('返回','close')]));return;
+  case 'finish':finish();renderCoach();break;
+ }
+ keep()
+}
+root.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-act]');
+ if(b&&!b.disabled)handle(b.dataset.act,b.dataset.val);
+ else if(e.target===$('shade'))closeDialog()
+});
+root.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  if(!$('shade').hidden)closeDialog();else if(maximized)fitScreen(maximized);
+ }
+ if(e.key==='Tab'&&!$('shade').hidden){
+  const fs=[...$('dialog').querySelectorAll('button:not([disabled]),textarea,summary')];if(!fs.length)return;
+  if(e.shiftKey&&document.activeElement===fs[0]){e.preventDefault();fs.at(-1).focus()}
+  if(!e.shiftKey&&document.activeElement===fs.at(-1)){e.preventDefault();fs[0].focus()}
+ }
+});
+$('source').addEventListener('scroll',syncScroll);
+$('source').addEventListener('input',()=>{
+ if(tab!=='code')return;
+ halt();s.code=$('source').value;s.paused=false;editorPaint();paintFrame(frame);
+ clearTimeout(editTimer);editTimer=setTimeout(()=>{flushCode();keep()},420)
+});
+for(const event of ['click','keyup','select'])$('source').addEventListener(event,cursor);
+$('source').addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();handle('run')}
+});
+$('chat').addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();send()}
+});
+$('chat').addEventListener('input',()=>{
+ $('send').disabled=!$('chat').value.trim();clearTimeout(saveTimer);saveTimer=setTimeout(keep,550);
+});
+window.addEventListener('openai:set_globals',e=>{
+ const val=e.detail?.globals?.widgetState;
+ if(val?.privateContent?.version===2)restore(val.privateContent)
+});
+window.addEventListener('pagehide',()=>{flushCode();keep()});
+restore(getSaved());
+new ResizeObserver(placeSpots).observe($('schematic'));
+})();
+</script>
+</body>
+</html>
